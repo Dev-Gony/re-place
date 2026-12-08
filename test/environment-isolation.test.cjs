@@ -39,3 +39,16 @@ test('legacy duplicate pull-request workflows are removed', () => {
     assert.equal(fs.existsSync(path.join(workflowsDir, name)), false, name);
   }
 });
+
+test('production migration workflow is manual, validated and applied once', () => {
+  const workflow = read('apply-migration.yml');
+
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /pull_request:|push:|schedule:/);
+  assert.match(workflow, /environment:\s*production/);
+  assert.match(workflow, /secrets\.PRODUCTION_DATABASE_URL/);
+  assert.match(workflow, /\^\[0-9\]\{8\}_\[a-z0-9_\]\+\\\.sql\$/);
+  assert.match(workflow, /ref: main/);
+  assert.match(workflow, /public\.schema_migrations/);
+  assert.match(workflow, /ON_ERROR_STOP=1/);
+});
