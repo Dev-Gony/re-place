@@ -60,7 +60,6 @@ test("mobile lifecycle navigation remains compatible with route-based bottom nav
   assert.match(nav, /href: "\/my"/);
   assert.match(nav, /href: "\/calendar"/);
   assert.match(nav, /href: "\/blog-analysis"/);
-  assert.match(nav, /\/my#favorites/);
 });
 
 test("V2 completion document records the full end-to-end user journey", () => {

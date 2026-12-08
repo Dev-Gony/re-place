@@ -20,7 +20,7 @@ test("public blog analysis page exposes navigation and metadata", () => {
   assert.match(home, /<WebHeader active="explore" \/>/);
   assert.match(header, /href: "\/blog-analysis"/);
   assert.match(mobile, /href: "\/blog-analysis"/);
-  assert.match(mobile, /label: "분석"/);
+  assert.match(mobile, /label: "내 블로그"/);
 });
 
 test("analysis form posts blog identity and lets the server create search candidates", () => {
@@ -63,12 +63,12 @@ test("analysis UI has loading empty and error states", () => {
   assert.match(client, /role="alert"/);
 });
 
-test("mobile navigation exposes five real product routes", () => {
+test("mobile navigation exposes four real blogger routes (RPL-072)", () => {
   assert.match(css, /grid-template-columns:\s*repeat\(5, minmax\(0, 1fr\)\)/);
-  for (const label of ["홈", "찜목록", "내 체험단", "일정", "분석"]) {
+  for (const label of ["찾기", "내 체험단", "일정", "내 블로그"]) {
     assert.ok(mobile.includes(label));
   }
-  assert.match(mobile, /\/my#favorites/);
+  assert.doesNotMatch(mobile, /\/my#favorites|찜목록/);
 });
 
 
