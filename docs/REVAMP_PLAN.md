@@ -120,16 +120,16 @@ Re:Place를 **피드백을 원하는 사장님과 인증된 블로거를 잇는 
 
 ## 7. 단계별 순서
 
-RPL 번호는 RPL-062부터 이어서 쓴다. 단계마다 spec과 PR을 하나씩 만든다.
+RPL 번호는 RPL-066부터 이어서 쓴다(RPL-062~065는 PR #184 CampLedger 작업이 사용). 단계마다 spec과 PR을 하나씩 만든다.
 
 | 단계 | RPL | 내용 | 완료 기준 |
 | --- | --- | --- | --- |
-| 0 | RPL-062 | V1 숨김: 수집 워크플로 정지, 기능 플래그로 V1 화면 숨김, `v1-aggregator` 태그, README·docs 방향 갱신 | 새 수집 없음, V1 경로가 노출되지 않음, 기존 CI 통과 |
-| 1 | RPL-063 | 역할과 블로거 인증: `user_roles`, `blogger_verifications`, `blog_snapshots`, V3 RSS 어댑터로 코드 확인 | 본인 블로그로 인증 성공, 남의 blog_id로 실패, 같은 블로그 중복 연결 거부 |
-| 2 | RPL-064 | 가게와 캠페인: `stores`(카카오 장소 선택), `store_campaigns`, `applications`, V2 기록 연결 | 사장님 계정이 캠페인을 열고 블로거 계정이 신청·선정됨 |
-| 3 | RPL-065 | 공개 글과 비공개 피드백: `published_posts`, `private_feedback` | 다른 사장님 계정은 피드백에 404, 글 URL 제출 전에는 사장님에게 잠김 |
-| 4 | RPL-066 | LLM 리포트와 개선 기록: `feedback_reports`, `improvement_actions`, 반영 알림, eval 30건 | 근거 없는 문장 0건, 개인정보 마스킹, 생성 상한 동작 |
-| 5 | RPL-067 | 약관·개인정보처리방침·후원 안내 페이지 | 전문가 검토 요청 항목 정리, 경쟁사 지칭 문구 없음 |
+| 0 | RPL-066 | V1 숨김: 수집 워크플로 정지, 기능 플래그로 V1 화면 숨김, `v1-aggregator` 태그, README·docs 방향 갱신 | 새 수집 없음, V1 경로가 노출되지 않음, 기존 CI 통과 |
+| 1 | RPL-067 | 역할과 블로거 인증: `user_roles`, `blogger_verifications`, `blog_snapshots`, V3 RSS 어댑터로 코드 확인 | 본인 블로그로 인증 성공, 남의 blog_id로 실패, 같은 블로그 중복 연결 거부 |
+| 2 | RPL-068 | 가게와 캠페인: `stores`(카카오 장소 선택), `store_campaigns`, `applications`, V2 기록 연결 | 사장님 계정이 캠페인을 열고 블로거 계정이 신청·선정됨 |
+| 3 | RPL-069 | 공개 글과 비공개 피드백: `published_posts`, `private_feedback` | 다른 사장님 계정은 피드백에 404, 글 URL 제출 전에는 사장님에게 잠김 |
+| 4 | RPL-070 | LLM 리포트와 개선 기록: `feedback_reports`, `improvement_actions`, 반영 알림, eval 30건 | 근거 없는 문장 0건, 개인정보 마스킹, 생성 상한 동작 |
+| 5 | RPL-071 | 약관·개인정보처리방침·후원 안내 페이지 | 전문가 검토 요청 항목 정리, 경쟁사 지칭 문구 없음 |
 | 6 | - | 파일럿: 실제 가게 1~3곳 운영, 사장님 인터뷰, 수정 | 캠페인 1회가 리포트와 반영 알림까지 끝남 |
 
 ## 8. 위험
