@@ -5,7 +5,7 @@
 - Branch: `feat/rpl-073-blogger-receipt`
 - Base: `main@104d2b5`
 - Owner: Dev-Gony
-- Status: IN REVIEW
+- Status: DONE (#201)
 - 앞 단계: RPL-072 (#200)
 
 ## 문제

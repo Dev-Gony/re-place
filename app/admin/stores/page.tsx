@@ -19,13 +19,15 @@ export default async function AdminStoresPage() {
   if (!(await hasRole(session.user.id, "admin"))) notFound();
 
   return (
-    <main className="site-shell">
+    <main className="rc-page">
       <WebHeader active="admin" />
-      <div className="v4-page">
-        <h1>가게 승인</h1>
-        <p className="v4-campaign-meta">
-          실제 운영 중인 가게인지, 카카오맵 링크가 가게와 맞는지 확인한 뒤 승인합니다.
-        </p>
+      <div className="rc-band rc-detail-body">
+        <div>
+          <h1 className="rc-h2">가게 승인</h1>
+          <p className="rc-sub">
+            실제 운영 중인 가게인지, 카카오맵 링크가 가게와 맞는지 확인한 뒤 승인합니다.
+          </p>
+        </div>
         <StoreReview />
       </div>
     </main>

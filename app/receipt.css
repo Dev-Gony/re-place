@@ -400,6 +400,14 @@
 .rc-sincerity { border-top: 1px dashed var(--rc-rule); padding-top: 4px; font-size: 14px; }
 .rc-warn { display: inline-block; background: #fff1ef; color: var(--rc-red); font-weight: 700; font-size: 13px; padding: 2px 8px; }
 
+/* RPL-075 support, calendar, blog */
+.rc-support-hero { padding-bottom: clamp(32px, 5vw, 72px); }
+.rc-support-hero .rc-coins { margin-top: 8px; }
+.rc-paper-h { font-family: var(--rc-sans); font-size: 17px; font-weight: 900; margin: 6px 0; }
+.rc-paper-list { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: 14px; }
+.rc-support-go { width: 100%; margin-top: 14px; }
+.rc-ledger.site-shell { min-height: 0; padding-bottom: clamp(14px, 2.4vw, 28px); }
+
 @media (prefers-reduced-motion: reduce) {
   .rc-page *, .rc-header * { transition: none !important; animation: none !important; }
 }
