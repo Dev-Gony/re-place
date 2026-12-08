@@ -391,6 +391,15 @@
   .rc-auth-grid { grid-template-columns: 1fr; align-items: start; min-height: 0; }
 }
 
+/* RPL-074 owner */
+.rc-today { font-size: 15px; }
+.rc-today .rc-head b { font-family: var(--rc-sans); letter-spacing: 0; font-size: 22px; }
+.rc-todo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rc-todo-list li { display: flex; gap: 10px; align-items: baseline; }
+.rc-todo-list a { color: var(--rc-ink); font-weight: 700; text-decoration-color: var(--rc-hi); text-decoration-thickness: 4px; text-underline-offset: 3px; }
+.rc-sincerity { border-top: 1px dashed var(--rc-rule); padding-top: 4px; font-size: 14px; }
+.rc-warn { display: inline-block; background: #fff1ef; color: var(--rc-red); font-weight: 700; font-size: 13px; padding: 2px 8px; }
+
 @media (prefers-reduced-motion: reduce) {
   .rc-page *, .rc-header * { transition: none !important; animation: none !important; }
 }
