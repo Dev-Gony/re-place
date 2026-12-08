@@ -19,5 +19,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.2,
     },
+    {
+      url: `${base}/support`,
+      changeFrequency: "monthly",
+      priority: 0.1,
+    },
   ];
 }

@@ -10725,3 +10725,13 @@ body {
   margin: 0;
   font-size: 1rem;
 }
+
+/* RPL-071 policy lists */
+.legal-shell section ul {
+  margin: 8px 0 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+  color: #555550;
+  font-size: 13px;
+  line-height: 1.75;
+}

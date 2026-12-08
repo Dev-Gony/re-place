@@ -6,7 +6,7 @@
 - Branch: `feat/rpl-070-feedback-report`
 - Base: `main@5e64eee`
 - Owner: Dev-Gony
-- Status: IN REVIEW
+- Status: DONE (PR #196, `1b55e16`, 마이그레이션 운영 적용)
 - 계획: `docs/REVAMP_PLAN.md` 7장 4단계
 
 ## 문제
