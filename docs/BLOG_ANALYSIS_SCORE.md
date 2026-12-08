@@ -228,3 +228,7 @@ API 계약:
 - 최소 2개 검색 관측 성공 전에는 visibility를 점수에 포함하지 않는다.
 
 UI에서는 검색 후보 textarea를 제거하고 블로그 ID/URL만 입력받는다. 후보가 생성된 경우 결과 화면에서 후보를 공개하되 검색 순위, 실제 유입 검색어, 상위 노출 보장으로 표현하지 않는다.
+
+## RPL-067 blogger verification reuse
+
+블로거 인증은 RPL-029 RSS adapter의 `fetchNaverBlogRssXml`(5초 timeout, 1MB 제한, redirect 거부, 서버에서 조립한 `https://rss.blog.naver.com/{blogId}.xml`만 호출)을 그대로 쓴다. 인증 확인 1회당 외부 요청은 RSS 1건이며, 글 본문 구조 관측(추가 요청)은 하지 않는다. 인증에 성공하면 같은 RSS 응답으로 계산한 점수·커버리지·signal을 `blog_snapshots`에 저장해 신청자 프로필 카드(RPL-068)에서 재사용한다. 이 저장값도 미관측 signal을 0으로 바꾸지 않는다.

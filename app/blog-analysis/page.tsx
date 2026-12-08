@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { WebHeader } from "../web-header";
 import { BlogAnalysisClient } from "./blog-analysis-client";
+import { BloggerVerificationPanel } from "./blogger-verification-panel";
 
 export const metadata: Metadata = {
   title: "블로그 분석",
@@ -29,11 +29,13 @@ export default function BlogAnalysisPage() {
           </p>
         </div>
         <div className="blog-analysis-page-meta">
-          <span>결과 저장 안 함</span>
+          <span>분석 결과 저장 안 함</span>
           <span>·</span>
           <span>미관측은 0점 처리 안 함</span>
         </div>
       </section>
+
+      <BloggerVerificationPanel />
 
       <BlogAnalysisClient />
     </main>
