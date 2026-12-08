@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { authClient } from "../lib/auth/client";
+import { AUTH_LOCALIZATION_KO } from "../lib/auth/localization-ko";
 import { FavoritesProvider } from "./favorites-provider";
 import { CampaignVisibilityAdminEntryProvider } from "./campaign-visibility-admin-entry";
 
@@ -20,6 +21,7 @@ export function Providers({ children }: { children: ReactNode }) {
       onSessionChange={() => router.refresh()}
       emailOTP
       redirectTo="/my"
+      localization={AUTH_LOCALIZATION_KO}
       Link={Link}
     >
       <CampaignVisibilityAdminEntryProvider>
