@@ -6,7 +6,7 @@
 - Branch: `feat/rpl-068-store-campaigns`
 - Base: `main@c7d54ef`
 - Owner: Dev-Gony
-- Status: IN REVIEW
+- Status: DONE (PR #192, `576e23d`, 마이그레이션 운영 적용)
 - 계획: `docs/REVAMP_PLAN.md` 7장 2단계
 
 ## 문제

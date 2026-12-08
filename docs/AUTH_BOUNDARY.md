@@ -107,3 +107,9 @@ The cookie secret is intentionally not stored in GitHub, docs, or chat.
 - Applicant cards expose the public blog ID, message, verification badge and the stored public blog snapshot only. No account ID or email.
 - Admin APIs check `user_roles.role = 'admin'` and answer 404 to everyone else.
 - Public campaign reads (`lib/store-campaign-data.ts`) only include approved stores and never select owner or applicant account IDs.
+
+## V4 public posts and private feedback (RPL-069)
+
+- Bloggers submit a post URL or feedback only for their own application (`applications.blogger_user_id = session user`, row locked); anyone else gets 404. Submission requires a selected-or-later status and happens once.
+- `private_feedback` is readable only through `GET /api/v1/owner/campaigns/{id}/feedback`, which first binds `stores.owner_user_id = session user` (other owners, bloggers and admins get 404). Feedback columns are `null` in SQL until a `published_posts` row exists for that application, and score averages count only those released rows.
+- Feedback text is never logged or echoed in submission responses. No admin view of feedback exists yet.

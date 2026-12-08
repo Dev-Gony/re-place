@@ -2,8 +2,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const vm = require("node:vm");
-const ts = require("typescript");
 
 const root = path.join(__dirname, "..");
 const rules = require("../lib/store-campaigns.mjs");
@@ -133,81 +131,13 @@ test("Kakao search calls only the keyword endpoint and returns display-only fiel
 
 // ---------- routes with a scripted database ----------
 
-function transpile(file) {
-  const source = fs.readFileSync(path.join(root, file), "utf8");
-  return ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
-  }).outputText;
-}
+const { createRouteHarness, json, post, ctx } = require("./helpers/v4-route-harness.cjs");
 
-function load(file, dependencies) {
-  const exports = {};
-  vm.runInNewContext(
-    transpile(file),
-    {
-      exports,
-      require(name) {
-        const key = Object.keys(dependencies).find((dep) => name.endsWith(dep));
-        if (!key) throw new Error(`Unexpected dependency in ${file}: ${name}`);
-        return dependencies[key];
-      },
-      Response,
-      Request,
-      URL,
-      Date,
-      JSON,
-      Number,
-      Promise,
-      Error,
-      Object,
-      Array,
-    },
-    { filename: file },
-  );
-  return exports;
-}
-
-/**
- * Each handler is [pattern, (values) => rows]. Unmatched SQL fails the test.
- * Every query is logged so tests can assert the session user is bound first.
- */
-function scriptedDb(handlers) {
-  const log = [];
-  async function query(sql, values = []) {
-    const normalized = sql.replace(/\s+/g, " ").trim().toLowerCase();
-    log.push({ sql: normalized, values: [...values] });
-    for (const [pattern, handler] of handlers) {
-      if (pattern.test(normalized)) return { rows: handler([...values]) ?? [] };
-    }
-    throw new Error(`Unexpected SQL: ${normalized}`);
-  }
-  return {
-    log,
-    db: { queryDb: query, withDbTransaction: (run) => run({ query }) },
-  };
-}
-
-function routeHarness(file, handlers, user = OWNER) {
-  const { db, log } = scriptedDb(handlers);
-  const session = { user };
-  const v4api = load("lib/v4-api.ts", {
-    "/db": db,
-    "/private-data": { privateHeaders: () => ({ "Cache-Control": "private, no-store" }) },
-  });
-  const route = load(file, {
-    "/db": db,
-    "/workspace-api": { currentOwnerId: async () => session.user },
-    "/store-campaigns.mjs": rules,
-    "/kakao-local.mjs": kakao,
-    "/site-config": { SERVICE_NAME: "Re:Place" },
-    "/v4-api": v4api,
-  });
-  return { route, log, session };
-}
-
-const json = async (response) => ({ status: response.status, body: await response.json() });
-const post = (body) => new Request("http://local/api", { method: "POST", body: JSON.stringify(body) });
-const ctx = (id) => ({ params: Promise.resolve({ id: String(id) }) });
+const harness = createRouteHarness({
+  "/store-campaigns.mjs": rules,
+  "/kakao-local.mjs": kakao,
+});
+const routeHarness = (file, handlers, user = OWNER) => harness(file, handlers, user);
 
 test("anonymous requests are rejected before any query", async () => {
   for (const [file, method, args] of [
@@ -369,7 +299,7 @@ test("selection is owner-scoped, respects slots and links the blogger's V2 recor
 test("bloggers can cancel only their own application", async () => {
   const h = routeHarness(
     "app/api/v1/me/applications/[id]/cancel/route.ts",
-    [[/^select status, campaign_id from applications where blogger_user_id = \$1 and id = \$2/, () => []]],
+    [[/^select status, campaign_id, exists .* from applications where blogger_user_id = \$1 and id = \$2/, () => []]],
     STRANGER,
   );
   assert.equal((await json(await h.route.POST(new Request("http://x"), ctx(3)))).status, 404);

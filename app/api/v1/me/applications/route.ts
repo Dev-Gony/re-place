@@ -21,10 +21,13 @@ export async function GET() {
     `select a.id, a.campaign_id, a.blog_id, a.status, a.created_at, a.selected_at,
             c.title, c.offer, c.visit_from::text as visit_from,
             c.visit_to::text as visit_to, c.status as campaign_status,
-            s.name as store_name, s.region
+            s.name as store_name, s.region,
+            p.post_url, (f.id is not null) as feedback_submitted
        from applications a
        join store_campaigns c on c.id = a.campaign_id
        join stores s on s.id = c.store_id
+       left join published_posts p on p.application_id = a.id
+       left join private_feedback f on f.application_id = a.id
       where a.blogger_user_id = $1
       order by a.created_at desc`,
     [me],

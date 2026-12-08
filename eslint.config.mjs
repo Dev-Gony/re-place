@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     // These Node-only harnesses load CommonJS-transpiled modules in isolated VMs.
-    files: ["test/**/*.test.cjs"],
+    files: ["test/**/*.test.cjs", "test/helpers/**/*.cjs"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   // Override default ignores of eslint-config-next.
