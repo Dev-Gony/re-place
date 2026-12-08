@@ -93,3 +93,10 @@ Before the auth PR can be deployed, Vercel needs two server-only variables in ea
 `NEON_AUTH_COOKIE_SECRET` must be a unique random value of at least 32 characters per environment. Do not reuse Production in Preview.
 
 The cookie secret is intentionally not stored in GitHub, docs, or chat.
+
+## V4 roles and blogger verification (RPL-067)
+
+- `user_roles(auth_user_id, role)` holds `blogger`, `owner`, `admin`. One account can hold several roles. Roles are granted by the server only: `blogger` on a successful RSS verification, `owner` from store registration (RPL-068), `admin` by a separately approved operation.
+- `blogger_verifications` rows are owned by `auth_user_id`. Every read and update binds the session user ID first; another account's verification ID returns 404 before any external request.
+- A blog can be verified by one account only (partial unique index on `blog_id where status = 'verified'`). A second account gets `409 BLOG_ALREADY_LINKED`, including when it loses a race.
+- `blog_snapshots` stores derived public RSS signals per blog, not per user, and contains no private data.

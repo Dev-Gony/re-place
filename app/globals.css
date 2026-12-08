@@ -10330,3 +10330,126 @@ body {
 .v4-available span {
   color: #666666;
 }
+
+/* RPL-067 blogger verification */
+.verification-panel {
+  box-sizing: border-box;
+  width: min(1184px, calc(100% - 48px));
+  margin: 0 auto 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  background: #ffffff;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.verification-panel h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.verification-panel p {
+  margin: 0;
+  line-height: 1.6;
+  font-size: 0.92rem;
+}
+
+.verification-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.verification-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  font-size: 0.92rem;
+}
+
+.verification-badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #e8f3ee;
+  color: #1f5c45;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.verification-badge.pending {
+  background: #fff4e0;
+  color: #8a5300;
+}
+
+.verification-code {
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: #171717;
+  color: #ffffff;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+
+.verification-muted {
+  color: #666666;
+  font-size: 0.85rem;
+}
+
+.verification-form {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.verification-form label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.verification-form > div {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.verification-form input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.verification-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  background: #171717;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  justify-self: start;
+}
+
+.verification-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.verification-message {
+  color: #1f5c45;
+}
+
+.verification-error {
+  color: #b42318;
+}
