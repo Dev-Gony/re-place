@@ -23,6 +23,7 @@
 - [RPL-067 블로거 인증 Spec](specs/RPL-067-blogger-verification.md)
 - [RPL-068 가게·캠페인·신청 Spec](specs/RPL-068-store-campaigns.md)
 - [RPL-069 공개 글·비공개 피드백 Spec](specs/RPL-069-private-feedback.md)
+- [RPL-070 피드백 리포트·개선 기록·알림 Spec](specs/RPL-070-feedback-report.md)
 
 ## 제품 단계
 

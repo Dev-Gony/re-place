@@ -12,7 +12,11 @@ export type V4ErrorCode =
   | "NOT_OPEN"
   | "SLOTS_FULL"
   | "NOT_CONFIGURED"
-  | "UPSTREAM_UNAVAILABLE";
+  | "UPSTREAM_UNAVAILABLE"
+  | "NOT_CLOSED"
+  | "LIMIT_REACHED"
+  | "NO_FEEDBACK"
+  | "REPORT_FAILED";
 
 const STATUS: Record<V4ErrorCode, number> = {
   UNAUTHORIZED: 401,
@@ -26,6 +30,10 @@ const STATUS: Record<V4ErrorCode, number> = {
   SLOTS_FULL: 409,
   NOT_CONFIGURED: 503,
   UPSTREAM_UNAVAILABLE: 502,
+  NOT_CLOSED: 409,
+  LIMIT_REACHED: 429,
+  NO_FEEDBACK: 409,
+  REPORT_FAILED: 502,
 };
 
 const MESSAGE: Record<V4ErrorCode, string> = {
@@ -40,6 +48,10 @@ const MESSAGE: Record<V4ErrorCode, string> = {
   SLOTS_FULL: "모집 인원이 모두 찼습니다.",
   NOT_CONFIGURED: "아직 사용할 수 없는 기능입니다.",
   UPSTREAM_UNAVAILABLE: "외부 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+  NOT_CLOSED: "모집을 마감한 뒤에 리포트를 만들 수 있습니다.",
+  LIMIT_REACHED: "이 체험단의 리포트 생성 횟수를 모두 썼습니다.",
+  NO_FEEDBACK: "열람할 수 있는 피드백이 아직 없습니다.",
+  REPORT_FAILED: "리포트를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.",
 };
 
 export function apiError(code: V4ErrorCode, detail?: string) {

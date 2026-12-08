@@ -6,7 +6,7 @@
 - Branch: `feat/rpl-069-private-feedback`
 - Base: `main@576e23d`
 - Owner: Dev-Gony
-- Status: IN REVIEW
+- Status: DONE (PR #194, `5e64eee`, 마이그레이션 운영 적용)
 - 계획: `docs/REVAMP_PLAN.md` 7장 3단계
 
 ## 문제
