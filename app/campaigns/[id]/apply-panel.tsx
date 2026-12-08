@@ -62,7 +62,7 @@ export function ApplyPanel({
       setBlogId((current) => current || verified[0] || "");
       setApplication(
         mine.applications.find(
-          (item) => Number(item.campaign_id) === campaignId,
+          (item) => Number(item.campaign_id) === Number(campaignId),
         ) ?? null,
       );
     } catch (caught) {

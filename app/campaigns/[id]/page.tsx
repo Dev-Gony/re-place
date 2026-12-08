@@ -114,7 +114,7 @@ export default async function CampaignPage({ params }: { params: Params }) {
           </ol>
         </section>
 
-        <ApplyPanel campaignId={campaign.id} open={open} questions={campaign.feedback_questions} />
+        <ApplyPanel campaignId={Number(campaign.id)} open={open} questions={campaign.feedback_questions} />
       </div>
     </main>
   );
