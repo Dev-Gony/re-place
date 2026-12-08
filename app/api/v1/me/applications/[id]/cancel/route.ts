@@ -13,15 +13,17 @@ export async function POST(_request: Request, context: RouteContext) {
   if (!id) return apiError("NOT_FOUND");
 
   const outcome = await withDbTransaction(async (client) => {
-    const found = await client.query<{ status: string; campaign_id: number }>(
-      `select status, campaign_id from applications
+    const found = await client.query<{ status: string; campaign_id: number; has_feedback: boolean }>(
+      `select status, campaign_id,
+              exists (select 1 from private_feedback f where f.application_id = applications.id) as has_feedback
+         from applications
         where blogger_user_id = $1 and id = $2
         for update`,
       [me, id],
     );
     const row = found.rows[0];
     if (!row) return "NOT_FOUND" as const;
-    if (!["applied", "selected"].includes(row.status)) return "CONFLICT" as const;
+    if (!["applied", "selected"].includes(row.status) || row.has_feedback) return "CONFLICT" as const;
 
     await client.query(
       `update applications

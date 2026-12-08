@@ -42,6 +42,26 @@ type Applicant = {
   days_since_last_post: string | null;
 };
 
+type Participant = {
+  application_id: number;
+  blog_id: string;
+  status: string;
+  post_url: string | null;
+  posted_at: string | null;
+  feedback_submitted: boolean;
+  feedback_locked: boolean;
+  ratings: Record<string, number> | null;
+  answers: { question: string; answer: string }[] | null;
+  keep_text: string | null;
+  improve_text: string | null;
+};
+
+type FeedbackView = {
+  ratingItems: { key: string; label: string }[];
+  scores: { item: string; average: string; count: number }[];
+  participants: Participant[];
+};
+
 type Place = { placeId: string; placeUrl: string; label: string; address: string };
 
 const CAMPAIGN_STATUS: Record<string, string> = {
@@ -406,6 +426,95 @@ function Applicants({ campaign, onChanged }: { campaign: Campaign; onChanged: ()
   );
 }
 
+export function CampaignFeedback({ campaignId }: { campaignId: number }) {
+  const [view, setView] = useState<FeedbackView | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    v4Request<FeedbackView>(`/api/v1/owner/campaigns/${campaignId}/feedback`)
+      .then((result) => {
+        if (!cancelled) setView(result);
+      })
+      .catch((caught) => {
+        if (!cancelled) setError(errorText(caught));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [campaignId]);
+
+  if (!view) return <p className="v4-campaign-meta">{error ?? "피드백을 불러오는 중입니다."}</p>;
+  const label = (key: string) => view.ratingItems.find((item) => item.key === key)?.label ?? key;
+
+  return (
+    <div className="v4-feedback" aria-label="비공개 피드백">
+      <p className="v4-campaign-meta">
+        비공개 피드백은 사장님만 봅니다. 블로거가 공개 글 주소를 제출한 뒤에 열립니다.
+      </p>
+      {view.scores.length > 0 && (
+        <dl className="v4-scores">
+          {view.scores.map((score) => (
+            <div key={score.item}>
+              <dt>{label(score.item)}</dt>
+              <dd>
+                {score.average} / 5 <span className="v4-campaign-meta">({score.count}명)</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {view.participants.length === 0 && <p className="v4-campaign-meta">아직 선정한 블로거가 없습니다.</p>}
+      <ul className="v4-table">
+        {view.participants.map((item) => (
+          <li key={item.application_id}>
+            <div className="v4-actions">
+              <strong>{item.blog_id}</strong>
+              <span className="v4-campaign-meta">{APPLICATION_STATUS[item.status] ?? item.status}</span>
+              {item.post_url ? (
+                <a href={item.post_url} target="_blank" rel="noreferrer">
+                  공개 글
+                </a>
+              ) : (
+                <span className="v4-campaign-meta">글 미제출</span>
+              )}
+            </div>
+            {item.feedback_locked && (
+              <p className="v4-campaign-meta">피드백이 제출되었습니다. 공개 글 주소가 제출되면 열립니다.</p>
+            )}
+            {!item.feedback_submitted && <p className="v4-campaign-meta">피드백 미제출</p>}
+            {item.ratings && (
+              <>
+                <p className="v4-campaign-meta">
+                  {view.ratingItems.map((rating) => `${rating.label} ${item.ratings?.[rating.key] ?? "—"}`).join(" · ")}
+                </p>
+                <p>
+                  <strong>좋았던 점</strong> {item.keep_text}
+                </p>
+                <p>
+                  <strong>바뀌었으면 하는 점</strong> {item.improve_text}
+                </p>
+                {item.answers
+                  ?.filter((answer) => answer.answer)
+                  .map((answer) => (
+                    <p key={answer.question}>
+                      <strong>{answer.question}</strong> {answer.answer}
+                    </p>
+                  ))}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      {error && (
+        <p className="verification-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function fetchOwnerData() {
   return Promise.all([
     v4Request<{ stores: Store[] }>("/api/v1/owner/stores"),
@@ -425,6 +534,7 @@ export function OwnerConsole({
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [openApplicants, setOpenApplicants] = useState<number | null>(null);
+  const [openFeedback, setOpenFeedback] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const apply = useCallback(
@@ -547,6 +657,15 @@ export function OwnerConsole({
                 >
                   {openApplicants === campaign.id ? "신청자 닫기" : "신청자 보기"}
                 </button>
+                {campaign.selected_count > 0 && (
+                  <button
+                    type="button"
+                    className="verification-button v4-button-secondary"
+                    onClick={() => setOpenFeedback(openFeedback === campaign.id ? null : campaign.id)}
+                  >
+                    {openFeedback === campaign.id ? "피드백 닫기" : "글·피드백 보기"}
+                  </button>
+                )}
                 {campaign.status === "recruiting" && (
                   <button
                     type="button"
@@ -567,6 +686,7 @@ export function OwnerConsole({
                 )}
               </div>
               {openApplicants === campaign.id && <Applicants campaign={campaign} onChanged={load} />}
+              {openFeedback === campaign.id && <CampaignFeedback campaignId={campaign.id} />}
             </li>
           ))}
         </ul>
