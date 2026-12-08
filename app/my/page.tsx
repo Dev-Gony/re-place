@@ -28,7 +28,10 @@ export default async function MyPage() {
             <h1>내 체험단</h1>
             <p>{session.user.name || session.user.email} 계정의 찜, 참여 기록, 일정을 관리합니다.</p>
           </div>
-          <Link href="/" className="my-find-link">새 캠페인 찾기</Link>
+          <div className="v4-actions">
+            <Link href="/my/notifications" className="my-find-link">피드백 반영 알림</Link>
+            <Link href="/" className="my-find-link">새 캠페인 찾기</Link>
+          </div>
         </div>
 
         <MyWorkspace

@@ -113,3 +113,9 @@ The cookie secret is intentionally not stored in GitHub, docs, or chat.
 - Bloggers submit a post URL or feedback only for their own application (`applications.blogger_user_id = session user`, row locked); anyone else gets 404. Submission requires a selected-or-later status and happens once.
 - `private_feedback` is readable only through `GET /api/v1/owner/campaigns/{id}/feedback`, which first binds `stores.owner_user_id = session user` (other owners, bloggers and admins get 404). Feedback columns are `null` in SQL until a `published_posts` row exists for that application, and score averages count only those released rows.
 - Feedback text is never logged or echoed in submission responses. No admin view of feedback exists yet.
+
+## V4 reports, improvement actions and notifications (RPL-070)
+
+- Report, action and action-update routes bind `stores.owner_user_id = session user` through the campaign before anything else; anyone else gets 404. Report generation reads only released feedback (post URL submitted) and only after ownership, closed status, provider configuration and the per-campaign cap pass.
+- Model input is masked and anonymous ("블로거 A"); blog IDs, account IDs and scores are never sent. Stored reports keep guarded sentences, cited feedback IDs, model and prompt version, not raw feedback.
+- Notifications are in-app rows owned by `auth_user_id`. Recipients are the authors of the feedback an action cites, restricted to that campaign's applications.

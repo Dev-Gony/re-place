@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { v4Request, V4RequestError } from "../../lib/v4-client";
+import { ReportPanel } from "./report-panel";
 
 type Store = {
   id: number;
@@ -426,7 +427,13 @@ function Applicants({ campaign, onChanged }: { campaign: Campaign; onChanged: ()
   );
 }
 
-export function CampaignFeedback({ campaignId }: { campaignId: number }) {
+export function CampaignFeedback({
+  campaignId,
+  campaignStatus = "recruiting",
+}: {
+  campaignId: number;
+  campaignStatus?: string;
+}) {
   const [view, setView] = useState<FeedbackView | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -506,6 +513,7 @@ export function CampaignFeedback({ campaignId }: { campaignId: number }) {
           </li>
         ))}
       </ul>
+      <ReportPanel campaignId={campaignId} campaignStatus={campaignStatus} />
       {error && (
         <p className="verification-error" role="alert">
           {error}
@@ -686,7 +694,7 @@ export function OwnerConsole({
                 )}
               </div>
               {openApplicants === campaign.id && <Applicants campaign={campaign} onChanged={load} />}
-              {openFeedback === campaign.id && <CampaignFeedback campaignId={campaign.id} />}
+              {openFeedback === campaign.id && <CampaignFeedback campaignId={campaign.id} campaignStatus={campaign.status} />}
             </li>
           ))}
         </ul>
