@@ -231,7 +231,7 @@ export default async function Home({
   searchParams: SearchParams;
 }) {
   // RPL-066: V1 aggregated discovery is hidden by default; no campaign query runs.
-  if (!isV1DiscoveryEnabled()) return <V4Landing />;
+  if (!isV1DiscoveryEnabled()) return <V4Landing searchParams={searchParams} />;
 
   const resolved = await searchParams;
 

@@ -100,3 +100,10 @@ The cookie secret is intentionally not stored in GitHub, docs, or chat.
 - `blogger_verifications` rows are owned by `auth_user_id`. Every read and update binds the session user ID first; another account's verification ID returns 404 before any external request.
 - A blog can be verified by one account only (partial unique index on `blog_id where status = 'verified'`). A second account gets `409 BLOG_ALREADY_LINKED`, including when it loses a race.
 - `blog_snapshots` stores derived public RSS signals per blog, not per user, and contains no private data.
+
+## V4 stores, campaigns and applications (RPL-068)
+
+- `stores.owner_user_id`, `applications.blogger_user_id` come from the session only. Owner routes join `store_campaigns` to `stores` and bind `owner_user_id = session user` first; another owner's store, campaign, applicant list or application is a 404.
+- Applicant cards expose the public blog ID, message, verification badge and the stored public blog snapshot only. No account ID or email.
+- Admin APIs check `user_roles.role = 'admin'` and answer 404 to everyone else.
+- Public campaign reads (`lib/store-campaign-data.ts`) only include approved stores and never select owner or applicant account IDs.

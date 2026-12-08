@@ -27,7 +27,7 @@ test("V1 discovery flag is fail-closed and only 'true' enables it", () => {
 
 test("home returns the V4 landing before any campaign query when V1 is hidden", () => {
   const page = read("app/page.tsx");
-  const guard = page.indexOf("if (!isV1DiscoveryEnabled()) return <V4Landing />;");
+  const guard = page.indexOf("if (!isV1DiscoveryEnabled()) return <V4Landing searchParams={searchParams} />;");
   assert.ok(guard > 0, "guard exists");
   assert.ok(guard < page.indexOf("await queryDb"), "guard runs before DB reads");
   assert.ok(guard < page.indexOf("await searchParams"), "guard runs first");
