@@ -54,3 +54,11 @@ test("campaign detail and notifications use the receipt page", () => {
   assert.match(css, /\.rc-page \.v4-card\s*\{/);
   assert.match(css, /\.rc-steps/);
 });
+
+test("landing carries the Re:Place motto from one constant", () => {
+  const config = read("lib/site-config.ts");
+  const landing = read("app/v4-landing.tsx");
+  assert.match(config, /SERVICE_MOTTO = "다시 찾고 싶은 장소"/);
+  assert.match(landing, /\{SERVICE_MOTTO\}/);
+  assert.match(landing, /성의 없이 쓰는 신청은 받지 않아요/);
+});
