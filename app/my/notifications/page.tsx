@@ -13,15 +13,16 @@ export default async function NotificationsPage() {
   if (!session?.user) redirect("/auth/sign-in?callbackURL=/my/notifications");
 
   return (
-    <main className="site-shell">
+    <main className="rc-page">
       <WebHeader active="my" />
-      <div className="v4-page">
-        <section className="v4-card">
-          <h1>내 피드백 반영</h1>
-          <p className="v4-campaign-meta">
-            사장님이 내 비공개 피드백을 근거로 개선한 항목과 날짜입니다. 알림은
-            앱 안에서만 보냅니다.
+      <div className="rc-band rc-detail-body">
+        <div>
+          <h1 className="rc-h2">반영 소식</h1>
+          <p className="rc-sub">
+            사장님이 내 비공개 의견을 근거로 바꾼 점과 날짜예요. 알림은 앱 안에서만 보냅니다.
           </p>
+        </div>
+        <section className="v4-card" aria-label="반영 소식 목록">
           <NotificationList />
         </section>
       </div>

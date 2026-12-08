@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import type {
@@ -31,6 +32,11 @@ import { FavoriteList } from "./favorite-list";
 import { SettlementSection } from "./settlement-section";
 
 export type { FavoriteItem, RecordItem, TaskItem };
+
+// RPL-073 (Gony, 2026-12-08): favorites are removed from the screen and manual
+// records are hidden. Code and data stay so either can come back with one flag.
+const SHOW_FAVORITES = false;
+const SHOW_MANUAL_RECORDS = false;
 
 type TaskPendingAction = "toggle" | "delete";
 
@@ -116,12 +122,16 @@ export function MyWorkspace({
   initialTasks,
   initialSettlements,
   todayKey,
+  showFavorites = SHOW_FAVORITES,
+  showManualRecords = SHOW_MANUAL_RECORDS,
 }: {
   initialFavorites: FavoriteItem[];
   initialRecords: RecordItem[];
   initialTasks: TaskItem[];
   initialSettlements: SettlementItem[];
   todayKey: string;
+  showFavorites?: boolean;
+  showManualRecords?: boolean;
 }) {
   const [records, setRecords] = useState<RecordItem[]>(initialRecords);
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
@@ -487,12 +497,12 @@ export function MyWorkspace({
         </div>
       )}
 
-      <FavoriteList
+      {showFavorites && <FavoriteList
         initialItems={initialFavorites}
         recordCampaignIds={records.map((record) => record.campaign_id)}
         pendingRecordCampaignIds={new Set(pendingFavoriteRecordActions.keys())}
         onAddToRecords={addFavoriteToRecords}
-      />
+      />}
 
       <MyCampaignBoard
         records={records}
@@ -521,7 +531,7 @@ export function MyWorkspace({
         <summary className="my-detail-drawer-trigger">
           <span>
             <strong>상세 관리</strong>
-            <small>상태·메모·정산·일정·찜 편집</small>
+            <small>상태·일정·정산 편집</small>
           </span>
           <em>열기</em>
         </summary>
@@ -544,7 +554,7 @@ export function MyWorkspace({
         <div>
           <span>DETAIL MANAGEMENT</span>
           <h2>상세 관리</h2>
-          <p>작성·제출 마감, 일정, 정산, 상태 수정과 찜 관리를 세부적으로 편집합니다.</p>
+          <p>작성·제출 마감, 일정, 정산, 진행 상태를 세부적으로 편집합니다.</p>
         </div>
       </div>
 
@@ -620,8 +630,8 @@ export function MyWorkspace({
           </form>
         ) : (
           <div className="my-task-empty-callout">
-            <span>참여 기록을 먼저 추가하면 일정과 할 일을 연결할 수 있습니다.</span>
-            <a href="#records">참여 기록 추가하기</a>
+            <span>체험단에 선정되면 일정과 할 일을 연결할 수 있습니다.</span>
+            <Link href="/">모집 중인 체험단 보기</Link>
           </div>
         )}
 
@@ -702,13 +712,15 @@ export function MyWorkspace({
             <h2>참여 기록</h2>
             <p>지원부터 리뷰 완료까지 상태와 캠페인 마감을 관리합니다.</p>
           </div>
-          <button
-            type="button"
-            className="my-primary-action"
-            onClick={() => setManualOpen((value) => !value)}
-          >
-            {manualOpen ? "등록 닫기" : "직접 등록"}
-          </button>
+          {showManualRecords && (
+            <button
+              type="button"
+              className="my-primary-action"
+              onClick={() => setManualOpen((value) => !value)}
+            >
+              {manualOpen ? "등록 닫기" : "직접 등록"}
+            </button>
+          )}
         </div>
 
         <div className="my-status-tabs" role="tablist" aria-label="참여 상태 필터">
@@ -724,7 +736,7 @@ export function MyWorkspace({
           ))}
         </div>
 
-        {manualOpen && (
+        {showManualRecords && manualOpen && (
           <form
             className="manual-record-form compact"
             onSubmit={createManual}
@@ -765,7 +777,7 @@ export function MyWorkspace({
             <div className="my-empty-row">
               {records.length
                 ? "이 상태의 기록이 없습니다."
-                : "아직 참여 기록이 없습니다. 찜한 캠페인을 추가하거나 직접 등록하세요."}
+                : "아직 참여 기록이 없습니다. 체험단에 선정되면 여기에 자동으로 추가됩니다."}
             </div>
           )}
         </div>

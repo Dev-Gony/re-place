@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { SERVICE_NAME } from "@/lib/site-config";
+import { SERVICE_MOTTO, SERVICE_NAME } from "@/lib/site-config";
 import { listOpenCampaigns, type PublicCampaign } from "@/lib/store-campaign-data";
 import { STORE_CATEGORY_SUGGESTIONS } from "@/lib/store-campaigns.mjs";
 import { SealedNote } from "./sealed-note";
@@ -80,15 +80,18 @@ export async function V4Landing({
       <main>
         <section className="rc-hero">
           <div>
+            <p className="rc-motto">
+              {SERVICE_NAME} · <span className="rc-hl">{SERVICE_MOTTO}</span>
+            </p>
             <h1>
               결제는 0원.
               <br />
               대신 솔직한 한마디.
             </h1>
             <p className="rc-lead">
-              사장님과 블로거를 중간 업체 없이 바로 잇습니다. 광고비도 수수료도 받지 않아요.
-              사장님은 가게를 더 낫게 만들 솔직한 의견을 받고, 블로거는 좋은 한 끼와 글감을
-              얻습니다.
+              장사가 힘든 요즘, 손님이 다시 찾고 싶은 가게를 함께 만듭니다. 사장님과 블로거를
+              중간 업체 없이 바로 잇고, 광고비도 수수료도 받지 않아요. 사장님은 가게를 더 낫게
+              만들 솔직한 의견을 받고, 블로거는 좋은 한 끼와 글감을 얻습니다.
             </p>
             <div className="rc-stubs">
               <Link className="rc-stub" href="/blog-analysis">
@@ -133,6 +136,10 @@ export async function V4Landing({
             <p className="rc-sub">
               {SERVICE_NAME}는 연결만 합니다. 블로거를 대신 골라 주거나 결과를 약속하지 않아요.
               사장님이 신청자의 블로그를 직접 보고 고릅니다.
+            </p>
+            <p className="rc-sub">
+              혜택만 받고 성의 없이 쓰는 신청은 받지 않아요. 블로그 인증을 거친 블로거만 신청할
+              수 있고, 글과 의견을 다 낸 기록이 쌓입니다.
             </p>
             <p className="rc-sub">계약 기간도, 위약금도 없습니다. 필요할 때 열고, 끝나면 닫으면 됩니다.</p>
           </div>

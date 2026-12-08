@@ -4,6 +4,9 @@
  */
 export const SERVICE_NAME = "Re:Place";
 
+/** Re = 다시, Place = 장소 (Gony, 2026-12-08). */
+export const SERVICE_MOTTO = "다시 찾고 싶은 장소";
+
 export const SERVICE_TAGLINE = "사장님과 블로거를 무료로 잇는 피드백 체험단";
 
 export const SERVICE_DESCRIPTION =
