@@ -116,6 +116,8 @@ function renderWorkspace(favorites: FavoriteItem[]) {
       initialTasks={[]}
       initialSettlements={[]}
       todayKey="2026-10-08"
+      showFavorites
+      showManualRecords
     />,
   );
   const details = result.container.querySelector("details");

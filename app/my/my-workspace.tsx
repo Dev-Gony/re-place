@@ -122,12 +122,16 @@ export function MyWorkspace({
   initialTasks,
   initialSettlements,
   todayKey,
+  showFavorites = SHOW_FAVORITES,
+  showManualRecords = SHOW_MANUAL_RECORDS,
 }: {
   initialFavorites: FavoriteItem[];
   initialRecords: RecordItem[];
   initialTasks: TaskItem[];
   initialSettlements: SettlementItem[];
   todayKey: string;
+  showFavorites?: boolean;
+  showManualRecords?: boolean;
 }) {
   const [records, setRecords] = useState<RecordItem[]>(initialRecords);
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
@@ -493,7 +497,7 @@ export function MyWorkspace({
         </div>
       )}
 
-      {SHOW_FAVORITES && <FavoriteList
+      {showFavorites && <FavoriteList
         initialItems={initialFavorites}
         recordCampaignIds={records.map((record) => record.campaign_id)}
         pendingRecordCampaignIds={new Set(pendingFavoriteRecordActions.keys())}
@@ -708,7 +712,7 @@ export function MyWorkspace({
             <h2>참여 기록</h2>
             <p>지원부터 리뷰 완료까지 상태와 캠페인 마감을 관리합니다.</p>
           </div>
-          {SHOW_MANUAL_RECORDS && (
+          {showManualRecords && (
             <button
               type="button"
               className="my-primary-action"
@@ -732,7 +736,7 @@ export function MyWorkspace({
           ))}
         </div>
 
-        {SHOW_MANUAL_RECORDS && manualOpen && (
+        {showManualRecords && manualOpen && (
           <form
             className="manual-record-form compact"
             onSubmit={createManual}

@@ -41,8 +41,10 @@ test("receipts show five steps, one next action and a stamp when applied", () =>
 test("favorites and manual records are hidden but kept in code", () => {
   assert.match(workspace, /const SHOW_FAVORITES = false;/);
   assert.match(workspace, /const SHOW_MANUAL_RECORDS = false;/);
-  assert.match(workspace, /\{SHOW_FAVORITES && <FavoriteList/);
-  assert.match(workspace, /SHOW_MANUAL_RECORDS && manualOpen/);
+  assert.match(workspace, /showFavorites = SHOW_FAVORITES/);
+  assert.match(workspace, /\{showFavorites && <FavoriteList/);
+  assert.match(workspace, /showManualRecords && manualOpen/);
+  assert.doesNotMatch(read("app/my/page.tsx"), /showFavorites|showManualRecords/);
   assert.doesNotMatch(workspace, /찜 편집|찜 관리/);
 });
 
