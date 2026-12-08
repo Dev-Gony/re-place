@@ -4,7 +4,7 @@
 
 - Branch: `feat/rpl-074-owner-receipt`
 - Owner: Dev-Gony
-- Status: IN REVIEW
+- Status: DONE (#203)
 
 ## 결정
 
