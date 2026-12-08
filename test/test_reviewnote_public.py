@@ -10,6 +10,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'crawlers'))
 import reviewnote_public_crawler as crawler
 
 NOW = datetime(2026, 10, 7, tzinfo=timezone.utc)
+_REAL_PARSE_ROWS = crawler.parse_rows
+
+
+def parse_rows_at_now(rows):
+    # collect() reads the wall clock; pin it so fixture deadlines never expire.
+    return _REAL_PARSE_ROWS(rows, now=NOW)
 ROW = {'id': 1462459, 'title': '테스트 캠페인', 'status': 'SELECT',
        'sort': 'DELIVERY', 'channel': 'BLOG', 'infNum': 1, 'infPoint': 10000,
        'offer': '상품 제공', 'city': '재택', 'sido': {'name': '재택'},
@@ -156,7 +162,8 @@ class ReviewnotePublicTests(unittest.TestCase):
             {'page': 2, 'has_more': False, 'total_pages': 3, 'total_count': 0, 'objects': []},
             {'page': 0, 'has_more': False, 'objects': [clip]},
         ]
-        with patch.object(crawler, 'fetch_page', side_effect=pages) as fetch, patch.object(crawler.time, 'sleep') as sleep:
+        with patch.object(crawler, 'fetch_page', side_effect=pages) as fetch, patch.object(crawler.time, 'sleep') as sleep, \
+                patch.object(crawler, 'parse_rows', parse_rows_at_now):
             campaigns = crawler.collect()
         self.assertEqual([x.source_campaign_id for x in campaigns], ['1462459', '2', '3'])
         self.assertEqual(len({x.collected_at for x in campaigns}), 1)
@@ -169,7 +176,8 @@ class ReviewnotePublicTests(unittest.TestCase):
             {'page': 1, 'has_more': False, 'objects': [{**ROW, 'applicantCount': 5}, {**ROW, 'id': 2}]},
             {'page': 0, 'has_more': False, 'objects': [{**ROW, 'id': 3, 'channel': 'BLOG_CLIP'}]},
         ]
-        with patch.object(crawler, 'fetch_page', side_effect=pages), patch.object(crawler.time, 'sleep'):
+        with patch.object(crawler, 'fetch_page', side_effect=pages), patch.object(crawler.time, 'sleep'), \
+                patch.object(crawler, 'parse_rows', parse_rows_at_now):
             campaigns = crawler.collect()
         self.assertEqual(len(campaigns), 3)
         self.assertEqual(campaigns[0].apply_count, 5)
