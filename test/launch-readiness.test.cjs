@@ -7,13 +7,12 @@ const root = path.join(__dirname, '..');
 const layout = fs.readFileSync(path.join(root, 'app/layout.tsx'), 'utf8');
 const nextConfig = fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8');
 
-test('launch metadata matches active sources and production domain', () => {
+test('launch metadata uses the configurable service name and production domain', () => {
   assert.match(layout, /https:\/\/re-place\.devgony\.com/);
-  for (const source of ['디너의여왕', '미블', '리뷰플레이스', '리뷰어스']) {
-    assert.match(layout, new RegExp(source));
-  }
-  for (const stale of ['강남맛집', '레뷰', '리뷰노트']) {
-    assert.doesNotMatch(layout, new RegExp(stale));
+  assert.match(layout, /SERVICE_NAME/);
+  // RPL-066: no third-party platform names in site-wide metadata.
+  for (const name of ['디너의여왕', '미블', '리뷰플레이스', '리뷰어스', '강남맛집', '레뷰', '리뷰노트']) {
+    assert.doesNotMatch(layout, new RegExp(name));
   }
 });
 

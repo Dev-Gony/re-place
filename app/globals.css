@@ -10295,3 +10295,38 @@ body {
     font-size: 9px;
   }
 }
+
+/* RPL-066 V4 home (shown while V1 discovery is hidden) */
+.v4-flow {
+  margin: 0;
+  padding-left: 1.4rem;
+  list-style: decimal;
+  font-size: 0.95rem;
+  display: grid;
+  gap: 0.6rem;
+  line-height: 1.6;
+}
+
+.v4-available {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.v4-available li {
+  font-size: 0.95rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+}
+
+.v4-available a {
+  font-weight: 700;
+}
+
+.v4-available span {
+  color: #666666;
+}

@@ -1,19 +1,14 @@
 name: Assaview live probe
 
+# RPL-066: V1 collection is paused, so this live probe no longer runs on PRs.
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - "crawlers/assaview_crawler.py"
-      - "requirements.txt"
-      - ".github/workflows/assaview-live-probe.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: assaview-live-probe-${{ github.event.pull_request.number }}
+  group: assaview-live-probe
   cancel-in-progress: true
 
 jobs:
