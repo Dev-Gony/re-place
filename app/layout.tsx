@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Nanum_Gothic_Coding, Noto_Sans_KR } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
+import "./receipt.css";
 import { Providers } from "./providers";
 import { PwaRegister } from "./pwa-register";
 import { MobileBottomNav } from "./mobile-bottom-nav";
@@ -18,8 +19,23 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// RPL-072 receipt look: heavy Korean sans for headings, coding mono for receipt lines.
+const rcSans = Noto_Sans_KR({
+  variable: "--font-rc-sans",
+  weight: ["400", "700", "900"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const rcMono = Nanum_Gothic_Coding({
+  variable: "--font-rc-mono",
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
 export const viewport: Viewport = {
-  themeColor: "#171717",
+  themeColor: "#1b3bff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -74,7 +90,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${rcSans.variable} ${rcMono.variable} antialiased`}>
         <Providers>
           {children}
           <MobileBottomNav />

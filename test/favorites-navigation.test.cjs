@@ -24,12 +24,12 @@ test("favorites are visible before the closed detail drawer", () => {
   assert.match(favoriteList, /아직 찜한 캠페인이 없습니다/);
 });
 
-test("desktop, account, and mobile navigation expose the favorites deep link", () => {
+test("favorites are removed from desktop, account, and mobile navigation (RPL-072)", () => {
   for (const source of [header, account, mobile]) {
-    assert.match(source, /\/my#favorites/);
-    assert.match(source, /찜목록/);
+    assert.doesNotMatch(source, /\/my#favorites/);
+    assert.doesNotMatch(source, /찜목록/);
   }
-  assert.match(mobile, /key: "favorites"/);
+  assert.doesNotMatch(mobile, /key: "favorites"/);
 });
 
 test("the existing authenticated Neon ownership boundary remains intact", () => {

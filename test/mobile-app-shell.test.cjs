@@ -14,13 +14,13 @@ const favoriteList = read("app/my/favorite-list.tsx");
 const agents = read("AGENTS.md");
 const plan = read("docs/MODEL_EXECUTION_PLAN.md");
 
-test("mobile app shell exposes the product routes and a direct favorites entry", () => {
+test("mobile app shell exposes the product routes without favorites (RPL-072)", () => {
   assert.match(nav, /href: "\/"/);
   assert.match(nav, /href: "\/my"/);
   assert.match(nav, /href: "\/calendar"/);
   assert.match(nav, /href: "\/blog-analysis"/);
-  assert.match(nav, /href: "\/my#favorites"/);
-  assert.match(nav, /key: "favorites"/);
+  assert.match(nav, /href: "\/owner"/);
+  assert.doesNotMatch(nav, /\/my#favorites|key: "favorites"/);
   assert.match(nav, /aria-current=\{active \? "page" : undefined\}/);
 });
 
@@ -62,7 +62,7 @@ test("repository policy batches branch updates and preview builds", () => {
 
 test("authorized admin entry conditionally expands the mobile navigation", () => {
   assert.match(nav, /useCampaignVisibilityAdminEntry\(\)/);
-  assert.match(nav, /canManageCampaignVisibility \? \[\.\.\.ITEMS, ADMIN_ITEM\] : ITEMS/);
+  assert.match(nav, /canManageCampaignVisibility \? \[\.\.\.baseItems, ADMIN_ITEM\] : baseItems/);
   assert.match(nav, /href: "\/admin\/campaigns"/);
-  assert.match(nav, /gridTemplateColumns: "repeat\(6, minmax\(0, 1fr\)\)"/);
+  assert.match(nav, /gridTemplateColumns: "repeat\(5, minmax\(0, 1fr\)\)"/);
 });

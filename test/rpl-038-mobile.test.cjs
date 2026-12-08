@@ -14,13 +14,12 @@ const calendar = read("app/calendar/calendar-workspace.tsx");
 const css = read("app/globals.css");
 const spec = read("docs/specs/RPL-038-mobile-responsive.md");
 
-test("mobile bottom navigation has five real product routes", () => {
+test("mobile bottom navigation has four real blogger routes (RPL-072)", () => {
   assert.match(nav, /href: "\/"/);
   assert.match(nav, /href: "\/my"/);
   assert.match(nav, /href: "\/calendar"/);
   assert.match(nav, /href: "\/blog-analysis"/);
-  assert.match(nav, /key: "favorites"/);
-  assert.match(nav, /\/my#favorites/);
+  assert.doesNotMatch(nav, /key: "favorites"|\/my#favorites/);
 });
 
 test("discover uses a mobile filter sheet and existing detail bottom sheet", () => {

@@ -6,7 +6,7 @@
 - Branch: `chore/rpl-071-policy-donation`
 - Base: `main@1b55e16`
 - Owner: Dev-Gony
-- Status: IN REVIEW
+- Status: DONE (#198)
 - 계획: `docs/REVAMP_PLAN.md` 7장 5단계
 
 ## 문제

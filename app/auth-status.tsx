@@ -50,9 +50,9 @@ export function AuthStatus() {
           <strong>{label}</strong>
           {email && <span>{email}</span>}
         </div>
-        <Link href="/my#favorites">찜목록</Link>
         <Link href="/my">내 체험단</Link>
-        <Link href="/calendar">캘린더</Link>
+        <Link href="/calendar">일정·정산</Link>
+        <Link href="/owner">사장님 화면</Link>
         <CampaignVisibilityAdminLink surface="account" />
         <button type="button" onClick={signOut}>로그아웃</button>
       </div>

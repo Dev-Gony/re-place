@@ -8,15 +8,31 @@ import { useCampaignVisibilityAdminEntry } from "./campaign-visibility-admin-ent
 type NavItem = {
   href: string;
   label: string;
-  key: "discover" | "favorites" | "workspace" | "schedule" | "analysis" | "admin";
+  key:
+    | "discover"
+    | "workspace"
+    | "schedule"
+    | "analysis"
+    | "owner-today"
+    | "owner-stores"
+    | "owner-campaigns"
+    | "blogger"
+    | "admin";
 };
 
-const ITEMS: NavItem[] = [
-  { href: "/", label: "홈", key: "discover" },
-  { href: "/my#favorites", label: "찜목록", key: "favorites" },
+// RPL-072: four tabs per role. Favorites were removed (Gony, 2026-12-08).
+const BLOGGER_ITEMS: NavItem[] = [
+  { href: "/", label: "찾기", key: "discover" },
   { href: "/my", label: "내 체험단", key: "workspace" },
   { href: "/calendar", label: "일정", key: "schedule" },
-  { href: "/blog-analysis", label: "분석", key: "analysis" },
+  { href: "/blog-analysis", label: "내 블로그", key: "analysis" },
+];
+
+const OWNER_ITEMS: NavItem[] = [
+  { href: "/owner", label: "오늘", key: "owner-today" },
+  { href: "/owner#owner-stores", label: "내 가게", key: "owner-stores" },
+  { href: "/owner#owner-campaigns", label: "체험단", key: "owner-campaigns" },
+  { href: "/my", label: "블로거로", key: "blogger" },
 ];
 
 const ADMIN_ITEM: NavItem = { href: "/admin/campaigns", label: "관리자", key: "admin" };
@@ -30,18 +46,11 @@ function Icon({ type }: { type: NavItem["key"] }) {
       </svg>
     );
   }
-  if (type === "workspace") {
+  if (type === "workspace" || type === "owner-today") {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="4" y="5" width="16" height="14" rx="2" />
-        <path d="M8 9h8M8 13h5" />
-      </svg>
-    );
-  }
-  if (type === "favorites") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 20.2 4.7 13A4.8 4.8 0 0 1 11.5 6.2L12 6.7l.5-.5A4.8 4.8 0 0 1 19.3 13Z" />
+        <path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z" />
+        <path d="M9 8h6M9 12h6M9 16h3" />
       </svg>
     );
   }
@@ -50,6 +59,29 @@ function Icon({ type }: { type: NavItem["key"] }) {
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="4" y="5" width="16" height="15" rx="2" />
         <path d="M8 3v4M16 3v4M4 10h16M8 14h3M13 14h3" />
+      </svg>
+    );
+  }
+  if (type === "owner-stores") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 10 5.5 4h13L20 10" />
+        <path d="M5 10v10h14V10M4 10h16M10 20v-5h4v5" />
+      </svg>
+    );
+  }
+  if (type === "owner-campaigns") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="5" width="16" height="14" rx="2" />
+        <path d="M8 9h8M8 13h5" />
+      </svg>
+    );
+  }
+  if (type === "blogger") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 7h11l-3-3M17 17H6l3 3" />
       </svg>
     );
   }
@@ -71,7 +103,9 @@ function Icon({ type }: { type: NavItem["key"] }) {
 export function MobileBottomNav() {
   const pathname = usePathname();
   const canManageCampaignVisibility = useCampaignVisibilityAdminEntry();
-  const items = canManageCampaignVisibility ? [...ITEMS, ADMIN_ITEM] : ITEMS;
+  const ownerMode = pathname.startsWith("/owner");
+  const baseItems = ownerMode ? OWNER_ITEMS : BLOGGER_ITEMS;
+  const items = canManageCampaignVisibility ? [...baseItems, ADMIN_ITEM] : baseItems;
 
   if (
     pathname.startsWith("/auth") ||
@@ -84,21 +118,24 @@ export function MobileBottomNav() {
   }
 
   function isActive(item: NavItem) {
-    if (item.key === "discover") return pathname === "/";
-    if (item.key === "favorites") return false;
-    if (item.key === "workspace") return pathname === "/my";
+    if (item.key === "discover") return pathname === "/" || pathname.startsWith("/campaigns/");
+    if (item.key === "workspace") return pathname === "/my" || pathname.startsWith("/my/");
     if (item.key === "schedule") return pathname === "/calendar";
     if (item.key === "analysis") return pathname === "/blog-analysis";
+    if (item.key === "owner-today") return pathname.startsWith("/owner");
     if (item.key === "admin") return pathname.startsWith("/admin/");
     return false;
   }
 
   return (
     <nav
-      className={"mobile-bottom-nav" + (canManageCampaignVisibility ? " has-admin" : "")}
+      className={
+        "mobile-bottom-nav rc-bottom-nav" + (canManageCampaignVisibility ? " has-admin" : "")
+      }
+      data-mode={ownerMode ? "owner" : "blogger"}
       style={
         canManageCampaignVisibility
-          ? { gridTemplateColumns: "repeat(6, minmax(0, 1fr))" }
+          ? { gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }
           : undefined
       }
       aria-label="모바일 주요 메뉴"
