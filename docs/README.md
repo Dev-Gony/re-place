@@ -18,6 +18,7 @@
 - [PWA·모바일 클라이언트 기반](PWA_CLIENT.md)
 - [V2 종료 검증 체크리스트](V2_COMPLETION.md)
 - [V3 블로그 분석 지표 계약](BLOG_ANALYSIS_SCORE.md)
+- [V4 개편 계획: 사장님 피드백 체험단](REVAMP_PLAN.md) (계획, 구현 전)
 
 ## 제품 단계
 
