@@ -49,7 +49,7 @@ test("favorite handoff moves the user to record management after add", () => {
 });
 
 test("empty states point users to the record prerequisite", () => {
-  assert.match(workspace, /참여 기록 추가하기/);
+  assert.match(workspace, /모집 중인 체험단 보기/);
   assert.match(deadlines, /참여 상태 확인하기/);
   assert.match(settlement, /href="#records"/);
 });

@@ -5,7 +5,7 @@
 - Branch: `feat/rpl-072-receipt-foundation`
 - Base: `main@7f1fc43`
 - Owner: Dev-Gony
-- Status: IN REVIEW
+- Status: DONE (#200)
 - 시안: 영수증 방향 (Gony, 2026-12-08)
 
 ## 문제

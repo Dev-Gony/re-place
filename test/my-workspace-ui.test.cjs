@@ -13,8 +13,8 @@ const css = fs.readFileSync(path.join(root, "app/globals.css"), "utf8");
 
 test("my page uses the shared final web header and workspace shell", () => {
   assert.match(page, /<WebHeader active="my" \/>/);
-  assert.match(page, /className="my-shell my-shell-final"/);
-  assert.match(page, /<h1>내 체험단<\/h1>/);
+  assert.match(page, /className="rc-ledger my-shell my-shell-final"/);
+  assert.match(page, /<h1 id="rc-my-title">내 체험단<\/h1>/);
   assert.match(header, /href: "\/calendar"/);
   assert.match(header, /href: "\/blog-analysis"/);
 });

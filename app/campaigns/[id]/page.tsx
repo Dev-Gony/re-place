@@ -52,18 +52,24 @@ export default async function CampaignPage({ params }: { params: Params }) {
   );
 
   return (
-    <main className="site-shell">
+    <main className="rc-page">
       <WebHeader active="explore" />
-      <div className="v4-page">
-        <Link href="/">← 모집 중인 체험단</Link>
-        <section className="v4-card">
-          <span className="v4-campaign-meta">
+      <section className="rc-hero rc-detail-hero">
+        <div>
+          <Link href="/" className="rc-back">← 모집 중인 체험단</Link>
+          <p className="rc-detail-meta">
             {campaign.region} · {campaign.category} ·{" "}
-            {open ? "모집 중" : STATUS_LABEL[campaign.status] ?? "모집 마감"}
-          </span>
-          <h1>{campaign.title}</h1>
-          <p>{campaign.store_name}</p>
-          <dl className="v4-facts">
+            <span className="rc-hl">{open ? "모집 중" : STATUS_LABEL[campaign.status] ?? "모집 마감"}</span>
+          </p>
+          <h1 className="rc-detail-title">{campaign.title}</h1>
+          <p className="rc-lead">{campaign.store_name}</p>
+        </div>
+
+        <article className="rc-paper rc-mono" aria-label="체험단 영수증">
+          <div className="rc-head">
+            <b>{campaign.store_name}</b>체험단 영수증
+          </div>
+          <dl className="v4-facts rc-facts">
             <dt>제공 내역</dt>
             <dd>{campaign.offer}</dd>
             <dt>모집 인원</dt>
@@ -87,8 +93,13 @@ export default async function CampaignPage({ params }: { params: Params }) {
               </>
             )}
           </dl>
-        </section>
+          <div className="rc-hr" />
+          <div className="rc-row"><span>광고비·수수료</span><span>0원</span></div>
+          <div className="rc-row rc-total"><span>블로거 부담</span><span>0원</span></div>
+        </article>
+      </section>
 
+      <div className="rc-band rc-detail-body">
         <section className="v4-card">
           <h2>글 작성 안내</h2>
           <ul>
