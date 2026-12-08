@@ -86,6 +86,50 @@ function storeState(store: Store) {
   return { label: "승인 대기", className: "verification-badge pending" };
 }
 
+/** A quiet blog is a hint, not a verdict: the owner still decides. */
+export function lowActivity(item: Pick<Applicant, "posts_last_30_days" | "days_since_last_post">) {
+  const recent = item.posts_last_30_days === null ? null : Number(item.posts_last_30_days);
+  const since = item.days_since_last_post === null ? null : Number(item.days_since_last_post);
+  return recent === 0 || (since !== null && since > 60);
+}
+
+type Todo = { key: string; text: string; href?: string };
+
+/** RPL-074: what the owner should do today, computed from stores and campaigns. */
+export function ownerTodos(stores: Store[], campaigns: Campaign[], now = Date.now()): Todo[] {
+  const todos: Todo[] = [];
+  if (stores.length === 0) {
+    todos.push({ key: "store", text: "가게를 먼저 등록해 주세요.", href: "#owner-stores" });
+  }
+  for (const store of stores) {
+    if (!store.approved_at && !store.rejected_at) {
+      todos.push({ key: `store-${store.id}`, text: `${store.name}: 운영자가 확인하고 있어요.` });
+    }
+  }
+  if (stores.some((store) => store.approved_at) && campaigns.length === 0) {
+    todos.push({ key: "open", text: "첫 체험단을 열어 보세요.", href: "#owner-new-campaign" });
+  }
+  for (const campaign of campaigns) {
+    const waiting = campaign.application_count - campaign.selected_count;
+    if (campaign.status === "recruiting" && waiting > 0 && campaign.selected_count < campaign.slots) {
+      todos.push({
+        key: `pick-${campaign.id}`,
+        text: `${campaign.title}: 신청자 ${waiting}명을 살펴보고 골라 주세요.`,
+        href: "#owner-campaigns",
+      });
+    }
+    const visitEnded = Date.parse(`${campaign.visit_to}T23:59:59+09:00`) < now;
+    if (campaign.selected_count > 0 && visitEnded && campaign.status !== "canceled") {
+      todos.push({
+        key: `feedback-${campaign.id}`,
+        text: `${campaign.title}: 방문이 끝났어요. 받은 의견을 확인해 보세요.`,
+        href: "#owner-campaigns",
+      });
+    }
+  }
+  return todos;
+}
+
 function lines(value: string) {
   return value
     .split("\n")
@@ -404,6 +448,13 @@ function Applicants({ campaign, onChanged }: { campaign: Campaign; onChanged: ()
               {item.snapshot_coverage === null ? "—" : `${Math.round(Number(item.snapshot_coverage) * 100)}%`}) · 최근
               30일 글 {item.posts_last_30_days ?? "—"}개 · 마지막 글 {item.days_since_last_post ?? "—"}일 전
             </span>
+            <div className="rc-row rc-sincerity" data-slot="blog-sincerity">
+              <span>블로그 성실도</span>
+              <span className="v4-campaign-meta">곧 제공 예정</span>
+            </div>
+            {lowActivity(item) && (
+              <span className="rc-warn">최근 글이 거의 없어요. 블로그를 직접 열어 보고 골라 주세요.</span>
+            )}
             {item.message && <p>{item.message}</p>}
             {item.status === "applied" && (
               <button
@@ -593,9 +644,29 @@ export function OwnerConsole({
     return <p className="v4-campaign-meta">{error ?? "불러오는 중입니다."}</p>;
   }
   const approved = stores.filter((store) => store.approved_at);
+  const todos = ownerTodos(stores, campaigns);
 
   return (
     <>
+      <section className="rc-paper rc-mono rc-today" aria-labelledby="owner-today">
+        <div className="rc-head">
+          <b id="owner-today">오늘 할 일</b>
+          {todos.length > 0 ? `${todos.length}건` : "밀린 일 없음"}
+        </div>
+        {todos.length > 0 ? (
+          <ol className="rc-todo-list">
+            {todos.map((todo) => (
+              <li key={todo.key}>
+                <span aria-hidden="true">□</span>
+                {todo.href ? <a href={todo.href}>{todo.text}</a> : <span>{todo.text}</span>}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="rc-note">새 신청이나 의견이 오면 여기에 적어 드릴게요.</p>
+        )}
+      </section>
+
       {isAdmin && (
         <p>
           <Link href="/admin/stores">관리자: 가게 승인 화면</Link>
@@ -699,7 +770,7 @@ export function OwnerConsole({
           ))}
         </ul>
 
-        <h2>새 체험단 열기</h2>
+        <h2 id="owner-new-campaign">새 체험단 열기</h2>
         {approved.length > 0 ? (
           <CampaignForm stores={approved} defaultQuestions={defaultQuestions} onCreated={load} />
         ) : (

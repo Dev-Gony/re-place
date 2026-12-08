@@ -18,13 +18,16 @@ export default async function OwnerPage() {
   if (!session?.user) return <OwnerIntro />;
 
   return (
-    <main className="site-shell">
+    <main className="rc-page">
       <WebHeader active="owner" />
-      <div className="v4-page">
-        <h1>사장님</h1>
-        <p className="v4-campaign-meta">
-          가게를 등록하고 승인되면 체험단을 열 수 있습니다. 모든 기능은 무료입니다.
-        </p>
+      <div className="rc-band rc-detail-body rc-owner">
+        <div>
+          <h1 className="rc-h2">사장님 화면</h1>
+          <p className="rc-sub">
+            손님이 다시 찾는 가게를 위해, 솔직한 의견부터 받아 보세요. 가게 등록부터 의견 정리까지
+            모두 무료입니다.
+          </p>
+        </div>
         <OwnerConsole
           categories={[...STORE_CATEGORY_SUGGESTIONS]}
           defaultQuestions={[...DEFAULT_FEEDBACK_QUESTIONS]}
