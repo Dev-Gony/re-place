@@ -77,6 +77,7 @@ export function MobileBottomNav() {
     pathname.startsWith("/auth") ||
     pathname.startsWith("/privacy") ||
     pathname.startsWith("/terms") ||
+    pathname.startsWith("/support") ||
     pathname === "/offline"
   ) {
     return null;

@@ -166,6 +166,7 @@ export async function V4Landing({
         <nav className="footer-links" aria-label="서비스 정책">
           <Link href="/privacy">개인정보처리방침</Link>
           <Link href="/terms">이용약관</Link>
+          <Link href="/support">개발자 후원</Link>
         </nav>
       </footer>
     </main>

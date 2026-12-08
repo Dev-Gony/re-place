@@ -17,3 +17,21 @@ export const SERVICE_DESCRIPTION =
 export function isV1DiscoveryEnabled(value = process.env.V1_DISCOVERY_ENABLED) {
   return value === "true";
 }
+
+/**
+ * Developer support (donation) link, chosen as "후원 플랫폼 링크" (RPL-071).
+ * Empty until Gony gives the page address; the support page then shows "준비 중".
+ * Support never affects selection, visibility or features.
+ */
+export const DONATION_URL = "";
+
+/** Only plain https links are shown; anything else is treated as not set. */
+export function safeDonationUrl(value: string = DONATION_URL): string | null {
+  if (typeof value !== "string" || value.trim() === "") return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" && !url.username && !url.password ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
