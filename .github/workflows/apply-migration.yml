@@ -1,0 +1,58 @@
+name: Apply production migration
+
+# Manual only. Applies one reviewed file from db/migrations to the production
+# database and records it in public.schema_migrations so it never runs twice.
+# Running it is a production DB change and needs Gony's approval (AGENTS.md).
+on:
+  workflow_dispatch:
+    inputs:
+      migration:
+        description: "File name in db/migrations, e.g. 20261208_v4_roles_blogger_verification.sql"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-migration
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate migration file
+        env:
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          if ! [[ "$MIGRATION" =~ ^[0-9]{8}_[a-z0-9_]+\.sql$ ]]; then
+            echo "Invalid migration name" >&2
+            exit 1
+          fi
+          test -f "db/migrations/$MIGRATION"
+          echo "MIGRATION_FILE=db/migrations/$MIGRATION" >> "$GITHUB_ENV"
+
+      - name: Apply once
+        env:
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          test -n "$DATABASE_URL" || { echo "PRODUCTION_DATABASE_URL secret is missing" >&2; exit 1; }
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c \
+            "create table if not exists public.schema_migrations (filename text primary key, applied_at timestamptz not null default now())"
+          # MIGRATION matched ^[0-9]{8}_[a-z0-9_]+\.sql$ above, so it is safe to quote in SQL.
+          if [ "$(psql "$DATABASE_URL" -tA -v ON_ERROR_STOP=1 -c "select count(*) from public.schema_migrations where filename = '$MIGRATION'")" != "0" ]; then
+            echo "Already applied: $MIGRATION"
+            exit 0
+          fi
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$MIGRATION_FILE"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c \
+            "insert into public.schema_migrations (filename) values ('$MIGRATION')"
+          echo "Applied: $MIGRATION"

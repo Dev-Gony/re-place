@@ -51,3 +51,7 @@ After changing Preview scope, create a new Preview deployment. Existing deployme
 3. Production smoke checks are manual and use `SELECT 1`, not application data counts.
 4. Never print connection strings, passwords, or secret values in CI output.
 5. Database schema changes are tested on a child branch before production.
+
+## Production migration workflow (RPL-067)
+
+`.github/workflows/apply-migration.yml` applies one reviewed file from `db/migrations/` to production on manual dispatch only. It checks out `main`, validates the file name, runs the file with `ON_ERROR_STOP`, and records it in `public.schema_migrations` so the same file is never applied twice. Running it is a production DB change and needs Gony's approval. Apply the migration before merging the code that needs it.
