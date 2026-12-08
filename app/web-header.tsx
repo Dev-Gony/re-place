@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { SERVICE_NAME } from "@/lib/site-config";
+
 import { AuthStatus } from "./auth-status";
 import { CampaignVisibilityAdminLink } from "./campaign-visibility-admin-entry";
 
@@ -8,7 +10,7 @@ type WebHeaderProps = {
 };
 
 const NAV_ITEMS = [
-  { key: "explore", href: "/", label: "탐색" },
+  { key: "explore", href: "/", label: "홈" },
   { key: "favorites", href: "/my#favorites", label: "찜목록" },
   { key: "my", href: "/my", label: "내 체험단" },
   { key: "calendar", href: "/calendar", label: "캘린더" },
@@ -20,9 +22,9 @@ export function WebHeader({ active }: WebHeaderProps) {
     <header className="web-header">
       <div className="web-header-inner">
         <div className="web-brand-nav">
-          <Link href="/" className="web-brand" aria-label="Re:Place 홈">
+          <Link href="/" className="web-brand" aria-label={`${SERVICE_NAME} 홈`}>
             <span className="web-brand-mark" aria-hidden="true" />
-            <span>Re:Place</span>
+            <span>{SERVICE_NAME}</span>
           </Link>
 
           <nav className="web-nav" aria-label="주요 메뉴">

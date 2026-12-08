@@ -21,10 +21,13 @@ type RoleQuery = (
   values: readonly unknown[],
 ) => Promise<{ rows: readonly unknown[] }>;
 
+// The campaign visibility admin manages V1 collected listings, so it is also
+// hidden while V1 discovery is hidden (RPL-066, see lib/site-config.ts).
 export function isCampaignVisibilityAdminEnabled(
   value = process.env.CAMPAIGN_VISIBILITY_ADMIN_ENABLED,
+  v1DiscoveryValue = process.env.V1_DISCOVERY_ENABLED,
 ) {
-  return value === "true";
+  return value === "true" && v1DiscoveryValue === "true";
 }
 
 export async function authorizeCampaignVisibilityAdmin({

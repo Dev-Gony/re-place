@@ -65,7 +65,7 @@ test("analysis UI has loading empty and error states", () => {
 
 test("mobile navigation exposes five real product routes", () => {
   assert.match(css, /grid-template-columns:\s*repeat\(5, minmax\(0, 1fr\)\)/);
-  for (const label of ["탐색", "찜목록", "내 체험단", "일정", "분석"]) {
+  for (const label of ["홈", "찜목록", "내 체험단", "일정", "분석"]) {
     assert.ok(mobile.includes(label));
   }
   assert.match(mobile, /\/my#favorites/);

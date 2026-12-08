@@ -64,7 +64,14 @@ test("campaign visibility admin flag is fail-closed", () => {
   assert.equal(access.isCampaignVisibilityAdminEnabled(), false);
   assert.equal(access.isCampaignVisibilityAdminEnabled("false"), false);
   assert.equal(access.isCampaignVisibilityAdminEnabled("1"), false);
-  assert.equal(access.isCampaignVisibilityAdminEnabled("true"), true);
+  assert.equal(access.isCampaignVisibilityAdminEnabled("true", "true"), true);
+});
+
+test("campaign visibility admin stays hidden while V1 discovery is hidden", () => {
+  const access = loadAccessModule();
+  assert.equal(access.isCampaignVisibilityAdminEnabled("true"), false);
+  assert.equal(access.isCampaignVisibilityAdminEnabled("true", "false"), false);
+  assert.equal(access.isCampaignVisibilityAdminEnabled("true", undefined), false);
 });
 
 test("disabled access never queries the role table", async () => {

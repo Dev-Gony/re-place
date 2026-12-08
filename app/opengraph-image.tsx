@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Re:Place 체험단 캠페인 통합 검색";
+import { SERVICE_NAME, SERVICE_TAGLINE } from "@/lib/site-config";
+
+export const alt = `${SERVICE_NAME} ${SERVICE_TAGLINE}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -21,14 +23,14 @@ export default function Image() {
         }}
       >
         <div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>
-          Re:Place
+          {SERVICE_NAME}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ display: "flex", fontSize: 72, fontWeight: 800 }}>
-            체험단을 한곳에서 비교하세요
+            사장님과 블로거를 무료로 연결합니다
           </div>
           <div style={{ display: "flex", fontSize: 30, color: "#666666" }}>
-            혜택 · 경쟁률 · 마감 · 지역을 한눈에
+            공개 글은 홍보로, 개선 의견은 사장님에게만
           </div>
         </div>
       </div>

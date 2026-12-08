@@ -5,6 +5,8 @@ import {
   TEMPORARILY_HIDDEN_PUBLIC_CAMPAIGN_SQL,
 } from "@/lib/public-campaign-visibility";
 import { isCampaignVisibilityAdminEnabled } from "@/lib/admin/campaign-visibility-access";
+import { isV1DiscoveryEnabled } from "@/lib/site-config";
+import { V4Landing } from "./v4-landing";
 import { FilterPanel, HeroSearch } from "./filter-controls";
 import { WebHeader } from "./web-header";
 import { CampaignWorkbench, type CampaignWorkbenchItem } from "./campaign-workbench";
@@ -228,6 +230,9 @@ export default async function Home({
 }: {
   searchParams: SearchParams;
 }) {
+  // RPL-066: V1 aggregated discovery is hidden by default; no campaign query runs.
+  if (!isV1DiscoveryEnabled()) return <V4Landing />;
+
   const resolved = await searchParams;
 
   let sourceRows: SourceRow[] = [];

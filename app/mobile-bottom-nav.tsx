@@ -12,7 +12,7 @@ type NavItem = {
 };
 
 const ITEMS: NavItem[] = [
-  { href: "/", label: "탐색", key: "discover" },
+  { href: "/", label: "홈", key: "discover" },
   { href: "/my#favorites", label: "찜목록", key: "favorites" },
   { href: "/my", label: "내 체험단", key: "workspace" },
   { href: "/calendar", label: "일정", key: "schedule" },

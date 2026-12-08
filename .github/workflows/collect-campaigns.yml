@@ -1,16 +1,10 @@
 name: Collect campaigns
 
+# RPL-066: V1 collection is paused. The schedule and push triggers are removed
+# so no new external listings are collected. The crawler code and the campaigns
+# table are kept (tag v1-aggregator). A manual run needs separate approval.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "crawlers/**"
-      - "requirements.txt"
-      - ".github/workflows/collect-campaigns.yml"
-  schedule:
-    - cron: "17 */6 * * *"
 
 concurrency:
   group: re-place-campaign-collection
