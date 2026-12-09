@@ -31,8 +31,9 @@ function compile(file) {
 const { upsertTaskMutation, removeTaskMutation } = compile(
   "lib/task-mutation-state.ts",
 );
+// RPL-076: the calendar is now the schedule book.
 const calendar = fs.readFileSync(
-  path.join(root, "app/calendar/calendar-workspace.tsx"),
+  path.join(root, "app/calendar/schedule-book.tsx"),
   "utf8",
 );
 const client = fs.readFileSync(
@@ -110,42 +111,18 @@ test("calendar consumes typed mutation responses without a follow-up fetch", () 
   assert.match(client, /item: TaskMutationItem; created: boolean/);
   assert.match(client, /MutationEnvelope<\{ item: TaskMutationItem \}>/);
   assert.doesNotMatch(calendar, /getWorkspace|reloadTasks/);
-  assert.match(
-    calendar,
-    /await createTaskRequest\([\s\S]*?setTasks\(\(items\) =>[\s\S]*?upsertTaskMutation/,
-  );
-  assert.match(
-    calendar,
-    /await updateTaskRequest\(editingTask\.id,[\s\S]*?upsertTaskMutation/,
-  );
-  assert.match(
-    calendar,
-    /await updateTaskRequest\(task\.id,[\s\S]*?upsertTaskMutation/,
-  );
-  assert.match(
-    calendar,
-    /await deleteTaskRequest\(id\);[\s\S]*?removeTaskMutation/,
-  );
+  assert.match(calendar, /await createTask\([\s\S]*?onAdded\(/);
+  assert.match(calendar, /onAdded=\{\(task\) => setTasks\(/);
+  assert.match(calendar, /await updateTask\(id, \{ completed \}\);[\s\S]*?upsertTaskMutation/);
+  assert.match(calendar, /await deleteTask\(id\);[\s\S]*?removeTaskMutation/);
 });
 
 test("failed calendar requests preserve task state and form inputs", () => {
-  const createHandler = calendar.slice(
-    calendar.indexOf("async function createTask"),
-    calendar.indexOf("function startEditingTask"),
-  );
-  const createCatch = createHandler.slice(
-    createHandler.indexOf("} catch {"),
-    createHandler.indexOf("} finally {"),
-  );
-  assert.doesNotMatch(createCatch, /setTasks|form\.reset|setFormOpen/);
+  const run = calendar.slice(calendar.indexOf("async function run("), calendar.indexOf("function toggle("));
+  const runCatch = run.slice(run.indexOf("} catch (caught) {"), run.indexOf("} finally {"));
+  assert.doesNotMatch(runCatch, /setTasks/);
 
-  const editHandler = calendar.slice(
-    calendar.indexOf("async function editTask"),
-    calendar.indexOf("async function toggleTask"),
-  );
-  const editCatch = editHandler.slice(
-    editHandler.indexOf("} catch {"),
-    editHandler.indexOf("} finally {"),
-  );
-  assert.doesNotMatch(editCatch, /setTasks|setEditingTaskId/);
+  const add = calendar.slice(calendar.indexOf("async function submit"), calendar.indexOf("return (", calendar.indexOf("async function submit")));
+  const addCatch = add.slice(add.indexOf("} catch (caught) {"), add.indexOf("} finally {"));
+  assert.doesNotMatch(addCatch, /onAdded|setTitle|setDueDate/);
 });

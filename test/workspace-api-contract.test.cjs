@@ -9,8 +9,9 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const contract = read("lib/workspace-contract.ts");
 const loader = read("lib/workspace-data.ts");
 const route = read("app/api/v1/me/workspace/route.ts");
-const page = read("app/my/page.tsx");
-const workspace = read("app/my/my-workspace.tsx");
+// RPL-076: /calendar is the SSR entry for the workspace; the schedule book edits it.
+const page = read("app/calendar/page.tsx");
+const workspace = read("app/calendar/schedule-book.tsx");
 const recordRoute = read("app/api/v1/me/records/route.ts");
 const client = read("lib/workspace-client.ts");
 const favorites = read("app/api/private/favorites/route.ts");
@@ -49,8 +50,9 @@ test("v1 workspace route derives identity from session and returns the shared sn
 test("SSR uses the same workspace loader instead of duplicating workspace SQL", () => {
   assert.match(page, /loadWorkspace\(session\.user\.id\)/);
   assert.doesNotMatch(page, /queryDb/);
-  assert.match(page, /initialFavorites=\{workspace\.favorites\}/);
+  assert.match(page, /initialTasks=\{workspace\.tasks\}/);
   assert.match(page, /initialSettlements=\{workspace\.settlements\}/);
+  assert.match(read("app/my/page.tsx"), /loadWorkspace\(session\.user\.id\)/);
 });
 
 test("record creation owns its record and settlement state without a refresh", () => {
@@ -62,10 +64,9 @@ test("record creation owns its record and settlement state without a refresh", (
   assert.match(recordRoute, /with saved_record as/);
   assert.match(recordRoute, /left join user_campaign_settlements s/);
   assert.match(recordRoute, /left join campaigns c/);
-  assert.match(workspace, /result\.data\.settlement/);
+  // Record creation itself is server-side now (owner selection); the UI only edits tasks and money.
   assert.doesNotMatch(workspace, /reloadSettlements|getWorkspace\(\)/);
-  assert.match(workspace, /upsertRecordMutation/);
-  assert.match(workspace, /upsertSettlementMutation/);
+  assert.match(workspace, /result\.data\.item/);
   assert.match(workspace, /upsertTaskMutation/);
   assert.doesNotMatch(
     workspace,

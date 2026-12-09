@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { authClient } from "../../lib/auth/client";
+import { Blank, errorText } from "../ui/receipt-ui";
 
 type Verification = {
   id: number;
@@ -30,9 +31,7 @@ async function callApi<T>(path: string, init: RequestInit = {}): Promise<T> {
     credentials: "include",
     cache: "no-store",
   });
-  const payload = (await response.json().catch(() => null)) as
-    | ({ data?: T } & ApiError)
-    | null;
+  const payload = (await response.json().catch(() => null)) as ({ data?: T } & ApiError) | null;
   if (!response.ok) {
     throw new Error(payload?.error?.message ?? "요청을 처리하지 못했습니다.");
   }
@@ -42,6 +41,7 @@ async function callApi<T>(path: string, init: RequestInit = {}): Promise<T> {
 function formatDateTime(value: string | null) {
   if (!value) return "";
   return new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
     month: "numeric",
     day: "numeric",
     hour: "2-digit",
@@ -49,7 +49,7 @@ function formatDateTime(value: string | null) {
   }).format(new Date(value));
 }
 
-/** RPL-067: verify blog ownership by placing a one-time code in a public post. */
+/** RPL-067/076: verify blog ownership by placing a one-time code in a public post. */
 export function BloggerVerificationPanel() {
   const session = authClient.useSession();
   const signedIn = Boolean(session.data?.user);
@@ -59,12 +59,13 @@ export function BloggerVerificationPanel() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
       setOverview(await callApi<Overview>(API));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "불러오지 못했습니다.");
+      setError(errorText(caught, "불러오지 못했어요."));
     }
   }, []);
 
@@ -83,7 +84,7 @@ export function BloggerVerificationPanel() {
       setBlog("");
       await load();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "코드를 받지 못했습니다.");
+      setError(errorText(caught, "코드를 받지 못했어요."));
     } finally {
       setBusy(false);
     }
@@ -95,36 +96,46 @@ export function BloggerVerificationPanel() {
     setError(null);
     setMessage(null);
     try {
-      const result = await callApi<{ verified: boolean }>(`${API}/${id}/check`, {
-        method: "POST",
-      });
+      const result = await callApi<{ verified: boolean }>(`${API}/${id}/check`, { method: "POST" });
       setMessage(
         result.verified
           ? "인증되었습니다. 이제 인증 글은 지워도 됩니다."
-          : "최근 공개 글에서 코드를 찾지 못했습니다. 글을 발행했는지, RSS가 공개인지 확인한 뒤 다시 눌러 주세요.",
+          : "최근 공개 글에서 코드를 찾지 못했습니다. 글을 공개로 발행했는지 확인하고, 1~2분 뒤에 다시 눌러 주세요.",
       );
       await load();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "확인하지 못했습니다.");
+      setError(errorText(caught, "확인하지 못했어요."));
     } finally {
       setBusy(false);
     }
   }
 
+  async function copy(item: Verification) {
+    if (!item.code) return;
+    try {
+      await navigator.clipboard.writeText(item.code);
+      setCopied(item.id);
+    } catch {
+      setCopied(null);
+    }
+  }
+
   if (session.isPending) {
     return (
-      <section className="verification-panel" aria-label="블로그 인증">
-        <p className="verification-muted">로그인 상태를 확인하고 있습니다.</p>
+      <section className="rc-sheet" aria-label="블로그 인증">
+        <p className="rc-note">로그인 상태를 확인하고 있어요.</p>
       </section>
     );
   }
 
   if (!signedIn) {
     return (
-      <section className="verification-panel" aria-labelledby="verification-title">
-        <h2 id="verification-title">블로그 인증</h2>
-        <p>체험단에 신청하려면 내 블로그임을 먼저 인증해야 합니다.</p>
-        <Link className="verification-button" href="/auth/sign-in">
+      <section className="rc-sheet" aria-labelledby="verification-title">
+        <div className="rc-sheet-head">
+          <h2 id="verification-title">블로그 인증</h2>
+        </div>
+        <p>체험단에 신청하려면 내 블로그임을 먼저 인증해야 해요.</p>
+        <Link className="rc-btn is-blue" href="/auth/sign-in?callbackURL=/blog-analysis">
           로그인하고 인증하기
         </Link>
       </section>
@@ -135,73 +146,98 @@ export function BloggerVerificationPanel() {
   const pending = overview?.verifications.filter((item) => item.status === "pending") ?? [];
 
   return (
-    <section className="verification-panel" aria-labelledby="verification-title" aria-live="polite">
-      <h2 id="verification-title">블로그 인증</h2>
-      <p>
-        코드를 받아 네이버 블로그 새 글의 제목이나 본문에 넣고 공개로 발행한 뒤 확인을
-        누르세요. 공개 RSS에서 코드를 찾으면 인증됩니다. 인증 후 글은 지워도 됩니다.
-      </p>
-
-      {verified.length > 0 && (
-        <ul className="verification-list">
-          {verified.map((item) => (
-            <li key={item.id}>
-              <span className="verification-badge">인증됨</span>
-              <a href={item.blogUrl} target="_blank" rel="noreferrer">
-                {item.blogId}
-              </a>
-              <span className="verification-muted">{formatDateTime(item.verifiedAt)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {pending.length > 0 && (
-        <ul className="verification-list">
-          {pending.map((item) => (
-            <li key={item.id}>
-              <span className="verification-badge pending">확인 대기</span>
-              <span>{item.blogId}</span>
-              <code className="verification-code">{item.code}</code>
-              <span className="verification-muted">
+    <div className="rc-split" aria-live="polite">
+      <div className="rc-stack">
+        {pending.map((item) => (
+          <section key={item.id} className="rc-sheet" aria-labelledby={`pending-${item.id}`}>
+            <div className="rc-sheet-head">
+              <h2 id={`pending-${item.id}`}>{item.blogId} 인증 중</h2>
+              <span>
                 {formatDateTime(item.codeExpiresAt)}까지 · 확인 {item.attemptCount}/10회
               </span>
-              <button
-                type="button"
-                className="verification-button"
-                disabled={busy}
-                onClick={() => void check(item.id)}
-              >
-                {busy ? "확인 중..." : "글에서 확인"}
+            </div>
+            <div className="rc-code">
+              <code>{item.code}</code>
+              <button type="button" className="rc-btn is-line is-small" onClick={() => void copy(item)}>
+                {copied === item.id ? "복사했어요" : "코드 복사"}
               </button>
-            </li>
-          ))}
-        </ul>
-      )}
+            </div>
+            <ol className="rc-howto">
+              <li>네이버 블로그에 새 글을 쓰고, 제목이나 본문에 위 코드를 넣어요.</li>
+              <li>글을 전체 공개로 발행해요.</li>
+              <li>
+                아래 <b>글에서 확인</b>을 눌러요. 인증이 끝나면 글은 지워도 돼요.
+              </li>
+            </ol>
+            <button type="button" className="rc-btn is-blue is-wide" disabled={busy} onClick={() => void check(item.id)}>
+              {busy ? "확인 중..." : "글에서 확인"}
+            </button>
+          </section>
+        ))}
 
-      <form className="verification-form" onSubmit={issue}>
-        <label htmlFor="verification-blog">인증할 네이버 블로그</label>
-        <div>
-          <input
-            id="verification-blog"
-            value={blog}
-            onChange={(event) => setBlog(event.target.value)}
-            placeholder="blogId 또는 blog.naver.com/blogId"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <button type="submit" className="verification-button" disabled={busy || !blog.trim()}>
-            {busy ? "처리 중..." : "코드 받기"}
-          </button>
+        <section className="rc-sheet" aria-labelledby="verification-title">
+          <div className="rc-sheet-head">
+            <h2 id="verification-title">{verified.length > 0 ? "다른 블로그 인증" : "블로그 인증"}</h2>
+            <span>네이버 블로그</span>
+          </div>
+          <form className="rc-form" onSubmit={issue}>
+            <label className="rc-field" htmlFor="verification-blog">
+              인증할 네이버 블로그
+              <input
+                id="verification-blog"
+                value={blog}
+                onChange={(event) => setBlog(event.target.value)}
+                placeholder="blogId 또는 blog.naver.com/blogId"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </label>
+            <button type="submit" className="rc-btn is-blue" disabled={busy || !blog.trim()}>
+              {busy ? "처리 중..." : "코드 받기"}
+            </button>
+          </form>
+          {message && <p className="rc-ok">{message}</p>}
+          {error && (
+            <p className="rc-error" role="alert">
+              {error}
+            </p>
+          )}
+        </section>
+      </div>
+
+      <section className="rc-sheet rc-mono" aria-labelledby="verified-title">
+        <div className="rc-head">
+          <b id="verified-title">인증 영수증</b>
+          {verified.length > 0 ? `${verified.length}개 블로그` : "아직 없음"}
         </div>
-      </form>
-
-      {message && <p className="verification-message">{message}</p>}
-      {error && (
-        <p className="verification-error" role="alert">
-          {error}
-        </p>
-      )}
-    </section>
+        {verified.length === 0 ? (
+          <Blank title="인증한 블로그가 없어요.">옆에서 코드를 받아 글 하나만 올리면 끝나요.</Blank>
+        ) : (
+          <ul className="rc-lines">
+            {verified.map((item) => (
+              <li key={item.id} className="rc-line">
+                <span className="rc-line-when">
+                  <b>✓</b>
+                </span>
+                <span className="rc-line-main">
+                  <a href={item.blogUrl} target="_blank" rel="noreferrer">
+                    <strong>{item.blogId}</strong>
+                  </a>
+                  <span>{formatDateTime(item.verifiedAt)} 인증</span>
+                </span>
+                <span className="rc-line-side">
+                  <span className="rc-stamp">인증됨</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {verified.length > 0 && (
+          <Link href="/" className="rc-btn is-hi is-wide">
+            체험단 찾으러 가기
+          </Link>
+        )}
+      </section>
+    </div>
   );
 }

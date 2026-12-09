@@ -9,8 +9,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const nav = read("app/mobile-bottom-nav.tsx");
 const layout = read("app/layout.tsx");
 const css = read("app/globals.css");
-const workspace = read("app/my/my-workspace.tsx");
-const favoriteList = read("app/my/favorite-list.tsx");
+const myPage = read("app/my/page.tsx");
+const campaignPanel = read("app/campaigns/[id]/apply-panel.tsx");
 const agents = read("AGENTS.md");
 const plan = read("docs/MODEL_EXECUTION_PLAN.md");
 
@@ -48,9 +48,10 @@ test("mobile content and sticky filters stay clear of the bottom navigation", ()
   assert.match(css, /\.filter-actions\s*\{[\s\S]*?bottom:\s*calc\(74px \+ env\(safe-area-inset-bottom\)\)/);
 });
 
-test("workspace exposes schedule and favorites deep-link anchors", () => {
-  assert.match(workspace, /id="schedule"/);
-  assert.match(favoriteList, /id="favorites"/);
+test("blogger to-dos deep-link to the step on the campaign page (RPL-076)", () => {
+  assert.match(campaignPanel, /id="journey"/);
+  assert.match(myPage, /href="\/calendar"/);
+  assert.doesNotMatch(myPage, /#favorites/);
 });
 
 test("repository policy batches branch updates and preview builds", () => {

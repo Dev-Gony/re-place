@@ -14,8 +14,9 @@ const recordItem = read("app/api/v1/me/records/[id]/route.ts");
 const tasks = read("app/api/v1/me/tasks/route.ts");
 const taskItem = read("app/api/v1/me/tasks/[id]/route.ts");
 const settlement = read("app/api/v1/me/settlements/[recordId]/route.ts");
-const workspace = read("app/my/my-workspace.tsx");
-const settlementUi = read("app/my/settlement-section.tsx");
+// RPL-076: task and settlement edits now live in the schedule book.
+const workspace = read("app/calendar/schedule-book.tsx");
+const settlementUi = workspace;
 const client = read("lib/workspace-client.ts");
 const legacyFavorites = read("app/api/private/favorites/route.ts");
 const legacyRecords = read("app/api/private/records/route.ts");

@@ -29,12 +29,9 @@ function compile(file) {
 }
 
 const { createPendingActionRegistry } = compile("lib/pending-actions.ts");
-const workspace = fs.readFileSync(
-  path.join(root, "app/my/my-workspace.tsx"),
-  "utf8",
-);
-const deadlineBoard = fs.readFileSync(
-  path.join(root, "app/my/content-deadline-board.tsx"),
+// RPL-076: task rows live in the schedule book; records are no longer deleted from the UI.
+const book = fs.readFileSync(
+  path.join(root, "app/calendar/schedule-book.tsx"),
   "utf8",
 );
 
@@ -57,42 +54,15 @@ test("pending registry blocks one row while leaving other rows independent", () 
 });
 
 test("task mutations acquire and always release the row registry", () => {
-  assert.match(
-    workspace,
-    /async function toggleTask[\s\S]*?if \(!beginTaskAction\(task\.id, "toggle"\)\) return;[\s\S]*?finally \{[\s\S]*?endTaskAction\(task\.id\)/,
-  );
-  assert.match(
-    workspace,
-    /async function deleteTask[\s\S]*?if \(!beginTaskAction\(id, "delete"\)\) return;[\s\S]*?finally \{[\s\S]*?endTaskAction\(id\)/,
-  );
-  assert.match(workspace, /disabled=\{Boolean\(pendingAction\)\}/);
-  assert.match(
-    workspace,
-    /pendingTaskActions=\{pendingTaskActions\}/,
-  );
-  assert.match(
-    deadlineBoard,
-    /pendingTaskActions\.get\(task\.id\)[\s\S]*?disabled=\{Boolean\(pendingAction\)\}/,
-  );
+  assert.match(book, /function toggle\(id: number, completed: boolean\)[\s\S]*?void run\(id, "toggle"/);
+  assert.match(book, /function remove\(id: number\)[\s\S]*?void run\(id, "delete"/);
+  assert.match(book, /async function run[\s\S]*?if \(!pending\.begin\(id, kind\)\) return;[\s\S]*?finally \{[\s\S]*?pending\.end\(id\)/);
+  assert.ok((book.match(/disabled=\{busy === entry\.key\}/g) ?? []).length >= 2);
 });
 
-test("record deletion cannot be dismissed or resubmitted while pending", () => {
-  assert.match(
-    workspace,
-    /async function deleteRecord[\s\S]*?if \(!beginRecordDelete\(id\)\) return;[\s\S]*?finally \{[\s\S]*?endRecordDelete\(id\)/,
-  );
-  assert.match(
-    workspace,
-    /function dismissDelete\(\)[\s\S]*?recordActionRegistry\.current\.has\(pendingDeleteId\)[\s\S]*?return;/,
-  );
-  assert.match(workspace, /onMouseDown=\{dismissDelete\}/);
-  assert.match(workspace, /aria-busy=\{recordDeletePending\}/);
-  assert.match(
-    workspace,
-    /onClick=\{dismissDelete\}[\s\S]*?disabled=\{recordDeletePending\}/,
-  );
-  assert.match(
-    workspace,
-    /onClick=\{\(\) => deleteRecord\(pendingDeleteRecord\.id\)\}[\s\S]*?disabled=\{recordDeletePending\}/,
-  );
+test("records are kept: the rebuilt screens offer no record deletion", () => {
+  assert.doesNotMatch(book, /deleteRecord/);
+  for (const file of ["app/my/page.tsx", "app/my/application-cards.tsx"]) {
+    assert.doesNotMatch(fs.readFileSync(path.join(root, file), "utf8"), /deleteRecord/);
+  }
 });

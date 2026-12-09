@@ -33,12 +33,9 @@ const {
   summarizeSettlements,
   upsertSettlementMutation,
 } = compile("lib/settlement-mutation-state.ts");
+// RPL-076: settlements are edited in the schedule book's money tab (MoneyBook / MoneyForm).
 const section = fs.readFileSync(
-  path.join(root, "app/my/settlement-section.tsx"),
-  "utf8",
-);
-const workspace = fs.readFileSync(
-  path.join(root, "app/my/my-workspace.tsx"),
+  path.join(root, "app/calendar/schedule-book.tsx"),
   "utf8",
 );
 const client = fs.readFileSync(
@@ -182,41 +179,25 @@ test("summary excludes provided value and points and clamps overpayment", () => 
 
 test("settlement editor applies the typed response without a workspace fetch", () => {
   assert.match(client, /item: SettlementMutationItem/);
-  assert.match(section, /const result = await saveSettlement/);
-  assert.match(section, /onSaved\(result\.data\.item, item\)/);
+  assert.match(section, /const result = await saveSettlement\(item\.record_id/);
+  assert.match(section, /onSaved\(\{ \.\.\.item, \.\.\.result\.data\.item \}\)/);
   assert.doesNotMatch(section, /getWorkspace|reloadSettlements/);
   assert.match(
-    workspace,
-    /function reconcileSettlement[\s\S]*?setSettlements\(\(items\) =>[\s\S]*?upsertSettlementMutation/,
-  );
-  assert.match(
-    workspace,
-    /<SettlementSection items=\{settlements\} onSaved=\{reconcileSettlement\}/,
+    section,
+    /onSaved=\{\(next\) => \{[\s\S]*?setItems\(\(current\) => current\.map\(\(row\) => \(row\.record_id === next\.record_id \? next : row\)\)\)/,
   );
 });
 
 test("same settlement form blocks synchronous duplicate submissions", () => {
   assert.match(section, /const saveLock = useRef\(false\)/);
-  assert.match(
-    section,
-    /async function save[\s\S]*?if \(saveLock\.current\) return;[\s\S]*?saveLock\.current = true/,
-  );
-  assert.match(
-    section,
-    /finally \{[\s\S]*?saveLock\.current = false;[\s\S]*?setSaving\(false\)/,
-  );
+  assert.match(section, /if \(saveLock\.current\) return;\s*saveLock\.current = true;/);
+  assert.match(section, /finally \{\s*saveLock\.current = false;\s*setBusy\(false\)/);
 });
 
 test("failed save keeps inputs and parent settlement state unchanged", () => {
-  const saveHandler = section.slice(
-    section.indexOf("async function save"),
-    section.indexOf("return (", section.indexOf("async function save")),
-  );
-  const catchBlock = saveHandler.slice(
-    saveHandler.indexOf("} catch {"),
-    saveHandler.indexOf("} finally {"),
-  );
-
-  assert.doesNotMatch(catchBlock, /onSaved|setExpected|setActual|setCashReceivedAt|setReimbursementReceivedAt|setNote/);
-  assert.doesNotMatch(catchBlock, /setMessage\("저장됨"\)/);
+  const start = section.indexOf("const result = await saveSettlement(");
+  const handler = section.slice(start, section.indexOf("return (", start));
+  const catchBlock = handler.slice(handler.indexOf("} catch (caught) {"), handler.indexOf("} finally {"));
+  assert.match(catchBlock, /setError\(/);
+  assert.doesNotMatch(catchBlock, /onSaved|setProvided|setCash|setCashAt|setNote/);
 });

@@ -13,9 +13,10 @@ const layout = read("app/layout.tsx");
 const offline = read("app/offline/page.tsx");
 const session = read("app/api/v1/me/session/route.ts");
 const client = read("lib/workspace-client.ts");
-const workspace = read("app/my/my-workspace.tsx");
+// RPL-076: the schedule book replaced the old /my workspace and settlement section.
+const workspace = read("app/calendar/schedule-book.tsx");
 const favorites = read("app/favorites-provider.tsx");
-const settlement = read("app/my/settlement-section.tsx");
+const settlement = workspace;
 const nextConfig = read("next.config.ts");
 const docs = read("docs/PWA_CLIENT.md");
 
