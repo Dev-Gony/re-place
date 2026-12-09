@@ -10,13 +10,18 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="legal-page">
-      <div className="legal-shell">
-        <Link href="/" className="legal-back">
-          ← {SERVICE_NAME}
-        </Link>
-        <h1>이용약관</h1>
-        <p className="legal-updated">시행일: 2026년 12월 8일</p>
+    <main className="rc-page">
+      <div className="rc-screen rc-wrap is-narrow">
+        <div className="rc-shead">
+          <div>
+            <Link href="/" className="rc-back">
+              ← {SERVICE_NAME}
+            </Link>
+            <h1>이용약관</h1>
+            <p className="rc-shead-lead">시행일: 2026년 12월 8일</p>
+          </div>
+        </div>
+        <article className="rc-sheet rc-doc">
 
         <section>
           <h2>1. 서비스</h2>
@@ -90,6 +95,7 @@ export default function TermsPage() {
           <h2>8. 약관 변경</h2>
           <p>약관을 바꿀 때는 시행일과 함께 서비스 안에 게시합니다.</p>
         </section>
+        </article>
       </div>
     </main>
   );

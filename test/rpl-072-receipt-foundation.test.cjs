@@ -29,7 +29,7 @@ test("receipt styles and fonts are wired into the root layout", () => {
 test("header splits blogger and owner menus and offers a role switch", () => {
   assert.match(header, /aria-label="역할 전환"/);
   assert.match(header, /active === "owner" \? "owner" : "blogger"/);
-  for (const href of ['"/"', '"/my"', '"/calendar"', '"/blog-analysis"', '"/owner"', '"/owner#owner-stores"', '"/owner#owner-campaigns"']) {
+  for (const href of ['"/"', '"/my"', '"/calendar"', '"/blog-analysis"', '"/owner"', '"/owner?tab=stores"', '"/owner?tab=campaigns"']) {
     assert.ok(header.includes(`href: ${href}`), href);
   }
 });

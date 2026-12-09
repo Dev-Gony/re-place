@@ -10,13 +10,18 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="legal-page">
-      <div className="legal-shell">
-        <Link href="/" className="legal-back">
-          ← {SERVICE_NAME}
-        </Link>
-        <h1>개인정보처리방침</h1>
-        <p className="legal-updated">시행일: 2026년 12월 8일</p>
+    <main className="rc-page">
+      <div className="rc-screen rc-wrap is-narrow">
+        <div className="rc-shead">
+          <div>
+            <Link href="/" className="rc-back">
+              ← {SERVICE_NAME}
+            </Link>
+            <h1>개인정보처리방침</h1>
+            <p className="rc-shead-lead">시행일: 2026년 12월 8일</p>
+          </div>
+        </div>
+        <article className="rc-sheet rc-doc">
 
         <section>
           <h2>1. 처리하는 정보</h2>
@@ -78,6 +83,7 @@ export default function PrivacyPage() {
             문서를 갱신합니다.
           </p>
         </section>
+        </article>
       </div>
     </main>
   );

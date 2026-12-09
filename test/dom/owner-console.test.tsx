@@ -71,29 +71,51 @@ const baseRoutes = {
 
 afterEach(() => rtl.cleanup());
 
-describe("OwnerConsole", () => {
-  test("shows store review state and only offers approved stores for new campaigns", async () => {
+describe("OwnerConsole (RPL-076 tabs)", () => {
+  test("today leads with to-dos that jump to the right place", async () => {
     mockApi(baseRoutes);
-    const view = rtl.render(<OwnerConsole categories={["한식", "양식"]} defaultQuestions={["좋았던 점은?"]} />);
-    await rtl.waitFor(() => assert.ok(view.getByText("성수국밥", { selector: "strong" })));
-
-    assert.ok(view.getByText("승인됨"));
-    assert.ok(view.getByText("승인 대기"));
-    const storeSelect = view.getByLabelText("가게") as HTMLSelectElement;
-    const options = [...storeSelect.options].map((option) => option.textContent);
-    assert.deepEqual(options, ["성수국밥"]);
-    assert.equal((view.getByLabelText(/블로거에게 받을 질문/) as HTMLTextAreaElement).value, "좋았던 점은?");
+    const view = rtl.render(<OwnerConsole categories={["한식"]} defaultQuestions={[]} />);
+    await rtl.waitFor(() => assert.equal(view.queryByText("오늘 할 일") !== null, true));
+    assert.equal(view.queryByText(/저녁 코스: 신청자 1명을 살펴보고 골라 주세요/) !== null, true);
+    assert.equal(view.queryByText(/망원파스타: 운영자가 확인하고 있어요/) !== null, true);
     assert.equal(view.queryByText("관리자: 가게 승인 화면"), null);
+    rtl.fireEvent.click(view.getAllByRole("button", { name: "하러 가기" })[0]);
+    await rtl.waitFor(() => assert.equal(view.queryByText("myblog") !== null, true));
+    assert.equal(dom.window.location.search, "?tab=campaigns");
   });
 
-  test("lists applicants with public blog data and selects one", async () => {
+  test("stores tab shows review state; new campaign offers only approved stores step by step", async () => {
+    mockApi(baseRoutes);
+    const view = rtl.render(<OwnerConsole initialTab="stores" categories={["한식", "양식"]} defaultQuestions={["좋았던 점은?"]} />);
+    await rtl.waitFor(() => assert.equal(view.queryByText("성수국밥", { selector: "strong" }) !== null, true));
+    assert.equal(view.queryByText("승인됨") !== null, true);
+    assert.equal(view.queryByText("승인 대기") !== null, true);
+
+    rtl.fireEvent.click(view.getByRole("tab", { name: "새 체험단" }));
+    const storeSelect = view.getByLabelText("가게") as HTMLSelectElement;
+    assert.deepEqual([...storeSelect.options].map((option) => option.textContent), ["성수국밥"]);
+    const next = view.getByRole("button", { name: "다음" }) as HTMLButtonElement;
+    assert.equal(next.disabled, true);
+    rtl.fireEvent.change(view.getByLabelText("제목"), { target: { value: "점심 세트" } });
+    rtl.fireEvent.change(view.getByLabelText(/제공 내역/), { target: { value: "국밥 2인" } });
+    assert.equal(next.disabled, false);
+    rtl.fireEvent.click(next);
+    rtl.fireEvent.change(view.getByLabelText("방문 시작일"), { target: { value: "2026-12-21" } });
+    rtl.fireEvent.change(view.getByLabelText("방문 종료일"), { target: { value: "2026-12-28" } });
+    rtl.fireEvent.change(view.getByLabelText(/신청 마감/), { target: { value: "2026-12-19T18:00" } });
+    rtl.fireEvent.click(view.getByRole("button", { name: "다음" }));
+    assert.equal((view.getByLabelText(/블로거에게 받을 질문/) as HTMLTextAreaElement).value, "좋았던 점은?");
+  });
+
+  test("a campaign opens a desk with applicants and selects one", async () => {
     const calls = mockApi(baseRoutes);
-    const view = rtl.render(<OwnerConsole categories={["한식"]} defaultQuestions={[]} />);
-    await rtl.waitFor(() => assert.ok(view.getByText("신청자 보기")));
-    rtl.fireEvent.click(view.getByText("신청자 보기"));
-    await rtl.waitFor(() => assert.ok(view.getByText("myblog")));
-    assert.ok(view.getByText("인증 블로그"));
-    assert.ok(view.getByText(/자체 분석 61점/));
+    const view = rtl.render(<OwnerConsole initialTab="campaigns" categories={["한식"]} defaultQuestions={[]} />);
+    await rtl.waitFor(() => assert.equal(view.queryByText("신청자·의견 보기") !== null, true));
+    rtl.fireEvent.click(view.getByText("신청자·의견 보기"));
+    await rtl.waitFor(() => assert.equal(view.queryByText("myblog") !== null, true));
+    assert.equal(view.queryByText("인증 블로그") !== null, true);
+    assert.equal(view.queryByText(/61점/) !== null, true);
+    assert.equal(view.container.querySelector('[data-slot="blog-sincerity"]') !== null, true);
 
     rtl.fireEvent.click(view.getByText("선정하기"));
     await rtl.waitFor(() =>
@@ -103,11 +125,11 @@ describe("OwnerConsole", () => {
 
   test("store registration sends only typed fields and the place link", async () => {
     const calls = mockApi({ ...baseRoutes, "POST /api/v1/owner/stores": { store: { id: 3 } } });
-    const view = rtl.render(<OwnerConsole categories={["한식"]} defaultQuestions={[]} />);
-    await rtl.waitFor(() => assert.ok(view.getByText("가게 등록 요청")));
+    const view = rtl.render(<OwnerConsole initialTab="stores" categories={["한식"]} defaultQuestions={[]} />);
+    await rtl.waitFor(() => assert.equal(view.queryByText("가게 등록 요청") !== null, true));
 
     rtl.fireEvent.change(view.getByLabelText("가게 이름"), { target: { value: "새 가게" } });
-    rtl.fireEvent.change(view.getByLabelText(/지역/), { target: { value: "연남동" } });
+    rtl.fireEvent.change(view.getByLabelText(/^지역/), { target: { value: "연남동" } });
     rtl.fireEvent.change(view.getByLabelText(/카카오맵 장소 링크/), {
       target: { value: "https://place.map.kakao.com/42" },
     });

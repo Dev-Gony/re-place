@@ -131,6 +131,6 @@ describe("owner feedback view", () => {
     assert.ok(view.getByText("넉넉했어요"));
     assert.ok(view.getByText(/공개 글 주소가 제출되면 열립니다/));
     assert.ok(view.getByText("글 미제출"));
-    await rtl.waitFor(() => assert.ok(view.getByText(/리포트 자동 정리는 준비 중입니다/)));
+    // RPL-076: the report has its own tab in the campaign desk, so feedback no longer embeds it.
   });
 });

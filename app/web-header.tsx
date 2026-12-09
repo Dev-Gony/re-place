@@ -22,8 +22,8 @@ const BLOGGER_NAV = [
 
 const OWNER_NAV = [
   { key: "owner", href: "/owner", label: "오늘 할 일" },
-  { key: "owner-stores", href: "/owner#owner-stores", label: "내 가게" },
-  { key: "owner-campaigns", href: "/owner#owner-campaigns", label: "체험단" },
+  { key: "owner-stores", href: "/owner?tab=stores", label: "내 가게" },
+  { key: "owner-campaigns", href: "/owner?tab=campaigns", label: "체험단" },
 ] as const;
 
 export function headerMode(active: HeaderActive) {

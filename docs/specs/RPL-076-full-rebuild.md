@@ -4,7 +4,7 @@
 
 - Branch: `claude/project-thread-pc7hhw`
 - Owner: Dev-Gony
-- Status: IN PROGRESS (블로거 묶음 먼저, 사장님·관리자 묶음은 다음 PR)
+- Status: IN REVIEW (블로거 묶음 #207 병합, 사장님·관리자 묶음 이 PR)
 
 ## 왜
 
@@ -27,14 +27,19 @@ Gony(2026-12-09): 랜딩만 새 디자인이고 나머지는 옛 틀(흰 로딩 
 - [x] `/blog-analysis`: 블로그 인증 / 블로그 점검 탭. 인증 코드를 크게, 복사 버튼, 3단계 안내, 인증 영수증.
 - [x] 옛 V2 화면 삭제: my-workspace, my-campaign-board, content-deadline-board, settlement-section, month-calendar, favorite-list, my-overview, calendar-workspace. API·DB·lib은 그대로 둔다.
 
-## 다음 PR
+## 사장님·관리자 묶음 (두 번째 PR)
 
-- `/owner` 콘솔: 오늘 / 체험단(신청자·진행·리포트) / 새 체험단(단계별) / 가게
-- `/admin/stores`, `/admin/campaigns`, `/terms`, `/privacy`
+- [x] `/owner`: 오늘(요약 띠 + 오늘 할 일, 누르면 그 체험단·칸으로 바로 이동) / 내 체험단(카드 → 체험단 책상: 신청자·진행·의견·리포트 칸) / 새 체험단(무엇을→언제→무엇을 물을지→확인, 옆에 영수증 미리보기) / 내 가게(가게 영수증 + 등록). 주소 `?tab=`로 남는다.
+- [x] 신청자 카드: 자체 분석·최근 글·마지막 글, 성실도 자리(`data-slot="blog-sincerity"`), 조용한 블로그 경고, 한마디 인용.
+- [x] 리포트: 개선 기록의 "반영 완료" 메모를 브라우저 입력창 대신 같은 자리에서 적는다.
+- [x] 메뉴: 사장님 메뉴 `/owner#...` → `/owner?tab=...`.
+- [x] `/admin/stores`: 승인 대기/승인됨/반려 탭, 가게마다 확인 질문 2개와 메모, 반려는 두 번 눌러 확정.
+- [x] `/terms`, `/privacy`: 영수증 문서.
+- 그대로 둠: `/admin/campaigns`는 V1 수집 캠페인 공개 관리로, V1이 꺼져 있으면(지금 운영) 404라 화면에 나오지 않는다. V1 코드처럼 보존.
 
 ## 테스트
 
-- `test/rpl-076-blogger-rebuild.test.cjs`, `test/dom/schedule-book.test.tsx`
+- `test/rpl-076-full-rebuild.test.cjs`, `test/dom/schedule-book.test.tsx`
 - 옛 화면을 검사하던 소스 테스트는 같은 보장을 새 화면 기준으로 다시 썼다(잠금, 실패 시 상태 유지, 공용 클라이언트, 공개 금액은 참고값).
   삭제한 기능(찜 목록, 월 달력 격자, 대시보드 요약, 서랍)만 검사하던 파일은 지웠다: content-deadline-board, month-calendar, my-overview, my-workspace-ui, dom/favorite-list, dom/my-workspace-record-create.
 - 로컬 스크린샷: `/my`(데스크톱·모바일), `/calendar`, `/calendar?tab=money`, `/campaigns/1`, `/blog-analysis`, `/my/notifications`, 404
