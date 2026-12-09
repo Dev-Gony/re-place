@@ -30,8 +30,8 @@ const BLOGGER_ITEMS: NavItem[] = [
 
 const OWNER_ITEMS: NavItem[] = [
   { href: "/owner", label: "오늘", key: "owner-today" },
-  { href: "/owner#owner-stores", label: "내 가게", key: "owner-stores" },
-  { href: "/owner#owner-campaigns", label: "체험단", key: "owner-campaigns" },
+  { href: "/owner?tab=stores", label: "내 가게", key: "owner-stores" },
+  { href: "/owner?tab=campaigns", label: "체험단", key: "owner-campaigns" },
   { href: "/my", label: "블로거로", key: "blogger" },
 ];
 

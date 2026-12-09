@@ -3,8 +3,9 @@ import Link from "next/link";
 
 import { auth } from "../../lib/auth/server";
 import { DEFAULT_FEEDBACK_QUESTIONS, STORE_CATEGORY_SUGGESTIONS } from "../../lib/store-campaigns.mjs";
+import { ScreenHead } from "../ui/receipt-ui";
 import { WebHeader } from "../web-header";
-import { OwnerConsole } from "./owner-console";
+import { OwnerConsole, type OwnerTab } from "./owner-console";
 
 export const dynamic = "force-dynamic";
 
@@ -13,25 +14,34 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function OwnerPage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+const OWNER_TABS: OwnerTab[] = ["today", "campaigns", "new", "stores"];
+
+export default async function OwnerPage({ searchParams }: { searchParams: SearchParams }) {
   const { data: session } = await auth.getSession();
   if (!session?.user) return <OwnerIntro />;
+
+  const raw = (await searchParams).tab;
+  const tab = OWNER_TABS.includes(raw as OwnerTab) ? (raw as OwnerTab) : "today";
 
   return (
     <main className="rc-page">
       <WebHeader active="owner" />
-      <div className="rc-band rc-detail-body rc-owner">
-        <div>
-          <h1 className="rc-h2">사장님 화면</h1>
-          <p className="rc-sub">
-            손님이 다시 찾는 가게를 위해, 솔직한 의견부터 받아 보세요. 가게 등록부터 의견 정리까지
-            모두 무료입니다.
-          </p>
+      <div className="rc-screen">
+        <div className="rc-wrap">
+          <ScreenHead
+            eyebrow="OWNER · 사장님 화면"
+            title="사장님 화면"
+            lead="손님이 다시 찾는 가게를 위해, 솔직한 의견부터 받아 보세요. 가게 등록부터 의견 정리까지 모두 무료예요."
+          />
+          <OwnerConsole
+            key={tab}
+            initialTab={tab}
+            categories={[...STORE_CATEGORY_SUGGESTIONS]}
+            defaultQuestions={[...DEFAULT_FEEDBACK_QUESTIONS]}
+          />
         </div>
-        <OwnerConsole
-          categories={[...STORE_CATEGORY_SUGGESTIONS]}
-          defaultQuestions={[...DEFAULT_FEEDBACK_QUESTIONS]}
-        />
       </div>
     </main>
   );

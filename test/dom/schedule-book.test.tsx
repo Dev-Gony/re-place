@@ -163,7 +163,7 @@ describe("schedule book (RPL-076)", () => {
   });
 
   test("money tab saves what I received through the shared settlement client", async () => {
-    const calls = mockFetch((call) => ({
+    const calls = mockFetch(() => ({
       body: { schemaVersion: 1, mutatedAt: "x", data: { item: { ...settlement, expected_provided_value_amount: 30000, actual_cash_received_amount: 0, note: "메뉴 2개" } } },
     }));
     const view = renderBook("money");

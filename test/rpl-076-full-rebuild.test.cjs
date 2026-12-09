@@ -145,3 +145,29 @@ test("loading screens print a receipt instead of the old white card", () => {
     assert.doesNotMatch(read(file), /state-page|offline-card/, file);
   }
 });
+
+test("store approval sorts stores into state tabs and confirms a reject in place", () => {
+  const review = read("app/admin/stores/store-review.tsx");
+  assert.match(review, /export function storeReviewState/);
+  assert.match(review, /\{ key: "pending", label: "승인 대기" \}/);
+  assert.match(review, /"정말 반려하기"/);
+  assert.match(review, /실제로 운영 중인 가게인가요\?/);
+  assert.doesNotMatch(review, /v4-card|v4-table|verification-button|window\.confirm/);
+});
+
+test("terms and privacy are receipt documents", () => {
+  for (const file of ["app/terms/page.tsx", "app/privacy/page.tsx"]) {
+    const source = read(file);
+    assert.match(source, /className="rc-sheet rc-doc"/, file);
+    assert.doesNotMatch(source, /legal-shell|legal-page/, file);
+  }
+});
+
+test("owner menus open console tabs instead of in-page anchors", () => {
+  for (const file of ["app/web-header.tsx", "app/mobile-bottom-nav.tsx"]) {
+    const source = read(file);
+    assert.match(source, /"\/owner\?tab=stores"/, file);
+    assert.match(source, /"\/owner\?tab=campaigns"/, file);
+    assert.doesNotMatch(source, /\/owner#/, file);
+  }
+});

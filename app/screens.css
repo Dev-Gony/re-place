@@ -141,8 +141,8 @@
 
 /* forms: an order slip */
 .rc-form { display: grid; gap: 16px; }
-.rc-form fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
-.rc-form legend { font-weight: 900; font-size: 16px; padding: 0; margin-bottom: 8px; }
+.rc-form fieldset, .rc-sheet fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.rc-form legend, .rc-sheet legend { font-weight: 900; font-size: 17px; padding: 0; margin-bottom: 10px; }
 .rc-field { display: grid; gap: 6px; font-size: 14px; font-weight: 700; min-width: 0; }
 .rc-field > small, .rc-hint { font-weight: 400; color: var(--rc-muted); font-size: 13px; }
 .rc-field :where(input, select, textarea) {
@@ -160,6 +160,7 @@
 }
 .rc-field textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
 .rc-field :where(input, select, textarea):focus-visible { outline: 3px solid var(--rc-blue); outline-offset: 1px; }
+.rc-sheet fieldset { gap: 14px; }
 .rc-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
 .rc-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
 .rc-check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--rc-blue); flex: none; }
@@ -275,3 +276,15 @@
 .rc-sheet > .rc-btn.is-small, .rc-sheet > a.rc-btn:not(.is-wide), .rc-sheet > button.rc-btn:not(.is-wide) { justify-self: start; }
 .rc-sheet ol.rc-plain { list-style: decimal; }
 .rc-sheet ul.rc-plain { list-style: disc; }
+.rc-fields-end { align-items: end; }
+.rc-report-box { border: 2px solid var(--rc-ink); }
+.rc-inline-form { display: grid; gap: 6px; min-width: min(260px, 100%); }
+.rc-card .rc-btn.rc-btn-danger { background: var(--rc-red); color: #fff; }
+.rc-btn.is-blue, .rc-page a.rc-btn.is-blue { background: var(--rc-blue); color: #fff; }
+.rc-btn.is-line, .rc-page a.rc-btn.is-line { background: #fff; color: var(--rc-ink); border: 2px solid var(--rc-ink); }
+.rc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (max-width: 560px) {
+  .rc-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .rc-tabs::-webkit-scrollbar { display: none; }
+  .rc-tabs a, .rc-tabs button { flex: none; padding: 10px 10px 12px; }
+}

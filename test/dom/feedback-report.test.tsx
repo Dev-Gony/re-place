@@ -88,10 +88,12 @@ describe("owner report panel", () => {
       "GET /api/v1/owner/campaigns/7/report": reportView,
       "PATCH /api/v1/owner/actions/5": { actionId: 5, status: "done", notified: 1 },
     });
-    dom.window.prompt = () => "안내판을 달았어요";
     const view = rtl.render(<ReportPanel campaignId={7} campaignStatus="closed" />);
-    await rtl.waitFor(() => assert.ok(view.getByText("반영 완료")));
+    await rtl.waitFor(() => assert.equal(view.queryByText("반영 완료") !== null, true));
+    // RPL-076: the note is typed in place instead of a browser prompt.
     rtl.fireEvent.click(view.getByText("반영 완료"));
+    rtl.fireEvent.change(view.getByLabelText(/어떻게 반영했나요/), { target: { value: "안내판을 달았어요" } });
+    rtl.fireEvent.click(view.getByText("반영 완료로 기록"));
     await rtl.waitFor(() => assert.ok(calls.some((call) => call.method === "PATCH")));
     assert.deepEqual(calls.find((call) => call.method === "PATCH")?.body, { status: "done", note: "안내판을 달았어요" });
   });
