@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import "./receipt.css";
+import "./screens.css";
 import { Providers } from "./providers";
 import { PwaRegister } from "./pwa-register";
 import { MobileBottomNav } from "./mobile-bottom-nav";

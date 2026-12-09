@@ -6,8 +6,9 @@ const vm = require("node:vm");
 const ts = require("typescript");
 
 const root = path.join(__dirname, "..");
+// RPL-076: the calendar is now the schedule book (app/calendar/schedule-book.tsx).
 const calendar = fs.readFileSync(
-  path.join(root, "app/calendar/calendar-workspace.tsx"),
+  path.join(root, "app/calendar/schedule-book.tsx"),
   "utf8",
 );
 
@@ -47,64 +48,24 @@ test("calendar task registry serializes one task without blocking another", () =
 });
 
 test("calendar create uses a synchronous lock and form-only feedback", () => {
-  assert.match(calendar, /taskCreateLock = useRef\(false\)/);
-  assert.match(
-    calendar,
-    /if \(taskCreateLock\.current\) return;[\s\S]*?taskCreateLock\.current = true;/,
-  );
-  assert.match(
-    calendar,
-    /finally \{[\s\S]*?taskCreateLock\.current = false;[\s\S]*?setTaskCreatePending\(false\)/,
-  );
-  assert.match(calendar, /aria-busy=\{taskCreatePending\}/);
-  assert.match(calendar, /disabled=\{taskCreatePending\}/);
+  assert.match(calendar, /const createLock = useRef\(false\)/);
+  assert.match(calendar, /if \(!record \|\| createLock\.current \|\| !dueDate\) return;\s*createLock\.current = true;/);
+  assert.match(calendar, /finally \{\s*createLock\.current = false;\s*setBusy\(false\)/);
+  assert.match(calendar, /disabled=\{busy \|\| !recordId\}/);
+  assert.match(calendar, /setSaved\(`\$\{dayLabel\(dueDate\)\.md\}에 적어 두었어요\.`\)/);
 });
 
-test("calendar edit toggle and delete share task-scoped locks", () => {
-  assert.match(
-    calendar,
-    /if \(!editingTask \|\| !beginTaskAction\(editingTask\.id, "edit"\)\) return;/,
-  );
-  assert.match(
-    calendar,
-    /if \(!beginTaskAction\(task\.id, "toggle"\)\) return;/,
-  );
-  assert.match(
-    calendar,
-    /if \(!beginTaskAction\(id, "delete"\)\) return;/,
-  );
-  assert.match(
-    calendar,
-    /finally \{[\s\S]*?endTaskAction\(editingTask\.id\)/,
-  );
-  assert.match(calendar, /endTaskAction\(task\.id\)/);
-  assert.match(calendar, /endTaskAction\(id\)/);
-  assert.doesNotMatch(calendar, /taskMutationPending/);
+test("calendar toggle and delete share task-scoped locks", () => {
+  assert.match(calendar, /useRef\(createPendingActionRegistry<"toggle" \| "delete">\(\)\)/);
+  assert.match(calendar, /if \(!pending\.begin\(id, kind\)\) return;/);
+  assert.match(calendar, /void run\(id, "toggle"/);
+  assert.match(calendar, /void run\(id, "delete"/);
+  assert.match(calendar, /finally \{[\s\S]*?pending\.end\(id\);/);
 });
 
-test("all calendar task surfaces consume the same per-task pending map", () => {
-  assert.match(calendar, /pendingTaskActions\.get\(item\.task\.id\)/);
-  assert.ok(
-    (calendar.match(/pendingTaskActions\.get\(task\.id\)/g) ?? []).length >= 2,
-  );
-  assert.ok(
-    (calendar.match(/disabled=\{Boolean\(pendingAction\)\}/g) ?? []).length >= 7,
-  );
-});
-
-test("failed edits keep the form values and editing task available for retry", () => {
-  assert.match(
-    calendar,
-    /await updateTaskRequest\(editingTask\.id,[\s\S]*?upsertTaskMutation\([\s\S]*?setEditingTaskId\(null\);[\s\S]*?catch \{[\s\S]*?setNotice\(/,
-  );
-  assert.match(calendar, /defaultValue=\{editingTask\.title\}/);
-  assert.match(
-    calendar,
-    /defaultValue=\{seoulDateKey\(editingTask\.due_at\) \?\? ""\}/,
-  );
-  assert.match(calendar, /disabled=\{editingTaskPending\}/);
-  assert.doesNotMatch(
-    calendar,
-    /catch \{[\s\S]{0,180}?setEditingTaskId\(null\)/,
-  );
+test("every task row reads the same per-task busy key", () => {
+  assert.match(calendar, /setBusy\(`task-\$\{id\}`\)/);
+  assert.ok((calendar.match(/disabled=\{busy === entry\.key\}/g) ?? []).length >= 2);
+  const agenda = fs.readFileSync(path.join(root, "lib/blogger-agenda.ts"), "utf8");
+  assert.match(agenda, /key: `task-\$\{task\.id\}`/, "row keys match the busy key");
 });

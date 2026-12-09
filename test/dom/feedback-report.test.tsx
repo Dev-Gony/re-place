@@ -18,12 +18,12 @@ Object.defineProperties(globalThis, {
 
 let rtl: typeof import("@testing-library/react");
 let ReportPanel: typeof import("../../app/owner/report-panel").ReportPanel;
-let NotificationList: typeof import("../../app/my/notifications/notification-list").NotificationList;
+let MarkReadButton: typeof import("../../app/my/notifications/notification-list").MarkReadButton;
 
 before(async () => {
   rtl = await import("@testing-library/react");
   ({ ReportPanel } = await import("../../app/owner/report-panel"));
-  ({ NotificationList } = await import("../../app/my/notifications/notification-list"));
+  ({ MarkReadButton } = await import("../../app/my/notifications/notification-list"));
 });
 
 type Call = { url: string; method: string; body: unknown };
@@ -105,21 +105,22 @@ describe("owner report panel", () => {
 });
 
 describe("blogger notifications", () => {
-  test("lists applied feedback and marks it read", async () => {
-    const calls = mockApi({
-      "GET /api/v1/me/notifications": {
-        notifications: [
-          { id: 3, title: "사장님이 내 피드백을 반영했어요", body: "[국밥집] 대기 안내 마련", link: "/campaigns/7", read_at: null, created_at: "2026-12-09T00:00:00Z" },
-        ],
-      },
-      "POST /api/v1/me/notifications/3/read": { read: true },
-    });
-    const view = rtl.render(<NotificationList />);
-    await rtl.waitFor(() => assert.ok(view.getByText("[국밥집] 대기 안내 마련")));
-    assert.ok(view.getByText("새 알림"));
+  // RPL-076: the list is drawn on the server (lib/my-application-data listMyNotifications);
+  // the read button is the only client part.
+  test("marks one notice read in place", async () => {
+    const calls = mockApi({ "POST /api/v1/me/notifications/3/read": { read: true } });
+    const view = rtl.render(<MarkReadButton id={3} />);
     rtl.fireEvent.click(view.getByText("읽음"));
     // Compare booleans: a failing assert on a DOM node makes node:assert walk all of jsdom.
-    await rtl.waitFor(() => assert.equal(view.queryByText("새 알림") === null, true));
-    assert.ok(calls.some((call) => call.url === "/api/v1/me/notifications/3/read"));
+    await rtl.waitFor(() => assert.equal(view.queryByText("읽었어요") !== null, true));
+    assert.ok(calls.some((call) => call.url === "/api/v1/me/notifications/3/read" && call.method === "POST"));
+  });
+
+  test("keeps the button and shows the error when marking fails", async () => {
+    mockApi({});
+    const view = rtl.render(<MarkReadButton id={4} />);
+    rtl.fireEvent.click(view.getByText("읽음"));
+    await rtl.waitFor(() => assert.equal(view.queryByRole("alert") !== null, true));
+    assert.equal(view.queryByText("읽음") !== null, true);
   });
 });

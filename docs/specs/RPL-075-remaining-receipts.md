@@ -4,7 +4,7 @@
 
 - Branch: `feat/rpl-075-remaining-receipt`
 - Owner: Dev-Gony
-- Status: IN REVIEW
+- Status: DONE (#204)
 
 ## 범위
 

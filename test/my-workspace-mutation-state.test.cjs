@@ -31,8 +31,9 @@ function compile(file) {
 const { upsertRecordMutation } = compile("lib/record-mutation-state.ts");
 const { upsertTaskMutation } = compile("lib/task-mutation-state.ts");
 const { createLatestRequestGate } = compile("lib/latest-request.ts");
-const workspace = fs.readFileSync(
-  path.join(root, "app/my/my-workspace.tsx"),
+// RPL-076: the old MyWorkspace is gone; its task and settlement edits now live in the schedule book.
+const book = fs.readFileSync(
+  path.join(root, "app/calendar/schedule-book.tsx"),
   "utf8",
 );
 const client = fs.readFileSync(
@@ -123,83 +124,34 @@ test("latest request gate rejects an older refresh response", () => {
   assert.equal(gate.isLatest(newer), true);
 });
 
-test("MyWorkspace consumes typed record and task mutation responses", () => {
+test("schedule book consumes typed task and settlement mutation responses", () => {
   assert.match(client, /MutationEnvelope<\{ item: RecordItem \}>/);
   assert.match(
     client,
     /MutationEnvelope<\{ item: RecordItem; settlement: SettlementItem \}>/,
   );
-  assert.match(
-    workspace,
-    /async function addFavoriteToRecords[\s\S]*?upsertRecordMutation/,
-  );
-  assert.match(
-    workspace,
-    /async function createDeadlineTask[\s\S]*?upsertTaskMutation/,
-  );
-  assert.match(
-    workspace,
-    /async function createTask[\s\S]*?upsertTaskMutation/,
-  );
-  assert.match(
-    workspace,
-    /async function toggleTask[\s\S]*?upsertTaskMutation/,
-  );
-  assert.match(
-    workspace,
-    /async function createManual[\s\S]*?upsertRecordMutation/,
-  );
-  assert.match(
-    workspace,
-    /async function updateRecord[\s\S]*?upsertRecordMutation/,
-  );
+  assert.match(book, /const result = await updateTask\(id, \{ completed \}\);[\s\S]*?upsertTaskMutation/);
+  assert.match(book, /const result = await createTask\([\s\S]*?onAdded\(\{ \.\.\.result\.data\.item/);
+  assert.match(book, /const result = await saveSettlement\([\s\S]*?onSaved\(\{ \.\.\.item, \.\.\.result\.data\.item \}\)/);
 });
 
-test("record creation reconciles its settlement without a workspace refresh", () => {
-  const favoriteCreate = workspace.slice(
-    workspace.indexOf("async function addFavoriteToRecords"),
-    workspace.indexOf("async function createDeadlineTask"),
-  );
-  const manualCreate = workspace.slice(
-    workspace.indexOf("async function createManual"),
-    workspace.indexOf("async function updateRecord"),
-  );
-
-  assert.match(favoriteCreate, /result\.data\.settlement/);
-  assert.match(favoriteCreate, /upsertSettlementMutation/);
-  assert.match(manualCreate, /result\.data\.settlement/);
-  assert.match(manualCreate, /upsertSettlementMutation/);
-  assert.doesNotMatch(workspace, /reloadSettlements|getWorkspace\(\)/);
+test("schedule book never refetches the whole workspace after a change", () => {
+  assert.doesNotMatch(book, /getWorkspace|reloadSettlements|router\.refresh/);
 });
 
 test("failed mutations preserve lists and success-only form state", () => {
-  const taskCreate = workspace.slice(
-    workspace.indexOf("async function createTask"),
-    workspace.indexOf("async function toggleTask"),
-  );
-  const taskCreateCatch = taskCreate.slice(
-    taskCreate.indexOf("} catch {"),
-    taskCreate.indexOf("} finally {"),
-  );
-  assert.doesNotMatch(taskCreateCatch, /setTasks|form\.reset/);
+  const catchOf = (start, end) => {
+    const handler = book.slice(book.indexOf(start), book.indexOf(end, book.indexOf(start)));
+    return handler.slice(handler.indexOf("} catch (caught) {"), handler.indexOf("} finally {"));
+  };
+  const addCatch = catchOf("const result = await createTask(", "return (");
+  assert.match(addCatch, /setError\(/);
+  assert.doesNotMatch(addCatch, /onAdded|setTitle|setSaved\(`/);
 
-  const manualCreate = workspace.slice(
-    workspace.indexOf("async function createManual"),
-    workspace.indexOf("async function updateRecord"),
-  );
-  const manualCreateCatch = manualCreate.slice(
-    manualCreate.indexOf("} catch {"),
-    manualCreate.indexOf("} finally {"),
-  );
-  assert.doesNotMatch(
-    manualCreateCatch,
-    /setRecords|form\.reset|setManualOpen/,
-  );
+  const moneyCatch = catchOf("const result = await saveSettlement(", "return (");
+  assert.match(moneyCatch, /setError\(/);
+  assert.doesNotMatch(moneyCatch, /onSaved|setProvided|setCash/);
 
-  const recordUpdate = workspace.slice(
-    workspace.indexOf("async function updateRecord"),
-    workspace.indexOf("function requestDelete"),
-  );
-  const recordUpdateCatch = recordUpdate.slice(recordUpdate.indexOf("} catch {"));
-  assert.doesNotMatch(recordUpdateCatch, /setRecords|setSettlements/);
+  const runCatch = catchOf("async function run(", "function toggle(");
+  assert.doesNotMatch(runCatch, /setTasks/);
 });

@@ -9,8 +9,9 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const nav = read("app/mobile-bottom-nav.tsx");
 const filters = read("app/filter-controls.tsx");
 const workbench = read("app/campaign-workbench.tsx");
-const board = read("app/my/my-campaign-board.tsx");
-const calendar = read("app/calendar/calendar-workspace.tsx");
+// RPL-076: application cards and the schedule book replaced the old board and calendar workspace.
+const calendar = read("app/calendar/schedule-book.tsx");
+const screens = read("app/screens.css");
 const css = read("app/globals.css");
 const spec = read("docs/specs/RPL-038-mobile-responsive.md");
 
@@ -31,19 +32,18 @@ test("discover uses a mobile filter sheet and existing detail bottom sheet", () 
   assert.match(workbench, /campaign-mobile-scrim/);
 });
 
-test("my campaign rows remain touchable cards on narrow screens", () => {
-  assert.match(board, /role="button"/);
-  assert.match(css, /grid-template-areas:[\s\S]*"campaign status"/);
-  assert.match(css, /\.my-detail-drawer\[open\] \.my-detail-drawer-panel[\s\S]*border-radius: 20px 20px 0 0/);
+test("my campaign cards stay one column and touchable on narrow screens", () => {
+  assert.match(screens, /\.rc-cards \{[^}]*grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 320px\), 1fr\)\)/);
+  assert.match(screens, /\.rc-btn\.is-small \{ min-height: 36px;/);
+  assert.match(screens, /\.rc-field :where\(input, select, textarea\) \{[\s\S]*?min-height: 46px;/);
 });
 
-test("calendar is agenda-first on mobile and keeps a compact month fallback", () => {
-  assert.match(calendar, /calendar-mobile-agenda/);
-  assert.match(calendar, /지연 · 오늘/);
-  assert.match(calendar, /이번 주 예정/);
-  assert.match(calendar, /calendar-mobile-month/);
-  assert.match(calendar, /record\.deadline_at/);
-  assert.match(css, /\.calendar-toolbar-final,[\s\S]*\.calendar-layout[\s\S]*display: none/);
+test("calendar is agenda-first on every screen and keeps real deadlines", () => {
+  assert.match(calendar, /agendaBuckets\(agendaEntries\(tasks, applications\), todayKey, showPast\)/);
+  assert.match(read("lib/blogger-agenda.ts"), /label: "밀린 일"/);
+  assert.match(read("lib/blogger-agenda.ts"), /label: "이번 주"/);
+  assert.match(read("lib/blogger-agenda.ts"), /dateKey: item\.visit_to\.slice\(0, 10\)/);
+  assert.match(screens, /@media \(max-width: 560px\) \{\s*\.rc-line \{ grid-template-columns: auto minmax\(0, 1fr\); \}/);
 });
 
 test("mobile CSS covers safe areas and 320-class widths without forced desktop canvas", () => {

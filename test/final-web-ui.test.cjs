@@ -8,10 +8,10 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
 const header = read("app/web-header.tsx");
 const calendar = read("app/calendar/page.tsx");
-const calendarWorkspace = read("app/calendar/calendar-workspace.tsx");
-const myWorkspace = read("app/my/my-workspace.tsx");
-const board = read("app/my/my-campaign-board.tsx");
+const book = read("app/calendar/schedule-book.tsx");
+const my = read("app/my/page.tsx");
 const css = read("app/globals.css");
+const screens = read("app/screens.css");
 
 test("final web shell shares one navigation across product routes", () => {
   for (const href of ["/", "/my", "/calendar", "/blog-analysis"]) {
@@ -27,41 +27,34 @@ test("calendar is a dedicated authenticated web route with real workspace data",
   assert.match(calendar, /auth\.getSession\(\)/);
   assert.match(calendar, /callbackURL=\/calendar/);
   assert.match(calendar, /loadWorkspace/);
+  assert.match(calendar, /listMyApplications/);
   assert.match(calendar, /<WebHeader active="calendar" \/>/);
-  assert.match(calendarWorkspace, /<MonthCalendar/);
-  assert.match(calendarWorkspace, /다가오는 일정/);
-  assert.match(calendarWorkspace, /createTaskRequest/);
-  assert.match(calendarWorkspace, /updateTaskRequest/);
-  assert.match(calendarWorkspace, /deleteTaskRequest/);
+  assert.match(book, /다가오는 일정/);
+  assert.match(book, /createTask\(/);
+  assert.match(book, /updateTask\(/);
+  assert.match(book, /deleteTask\(/);
 });
 
-test("calendar exposes owner-scoped task editing across responsive views", () => {
-  assert.match(calendarWorkspace, /function editTask/);
-  assert.match(calendarWorkspace, /function startEditingTask/);
-  assert.match(calendarWorkspace, /name="taskType"/);
-  assert.match(calendarWorkspace, /name="dueAt"/);
-  assert.match(calendarWorkspace, /calendar-mobile-actions/);
-  assert.match(calendarWorkspace, /calendar-row-actions/);
-  assert.match(
-    calendarWorkspace,
-    /await deleteTaskRequest\(id\);[\s\S]*removeTaskMutation\(items, id\)/,
-  );
-  assert.match(css, /\.calendar-edit-form/);
-  assert.match(css, /\.calendar-mobile-actions button/);
+test("calendar keeps owner-scoped task changes local to the typed response (RPL-076)", () => {
+  assert.match(book, /from "..\/..\/lib\/workspace-client"/);
+  assert.match(book, /upsertTaskMutation\(current, result\.data\.item, before\)/);
+  assert.match(book, /await deleteTask\(id\);[\s\S]*removeTaskMutation\(current, id\)/);
+  assert.doesNotMatch(book, /getWorkspace|fetch\(/);
 });
 
-test("my campaigns final board stays grounded in records tasks and settlements", () => {
-  assert.match(myWorkspace, /<MyCampaignBoard/);
-  assert.match(board, /records\.map/);
-  assert.match(board, /tasks/);
-  assert.match(board, /settlementsByRecord/);
-  assert.match(board, /혜택 미입력/);
-  assert.doesNotMatch(board, /김민서|>Pro<|프로 요금제|외부 캘린더 동기화/);
+test("/my is built from applications, tasks and notices, not the old board (RPL-076)", () => {
+  assert.match(my, /listMyApplications/);
+  assert.match(my, /agendaEntries\(tasks, \[\]\)/);
+  assert.match(my, /listMyNotifications/);
+  assert.doesNotMatch(my, /MyWorkspace|MyCampaignBoard|my-shell/);
+  for (const gone of ["my-workspace", "my-campaign-board", "content-deadline-board", "settlement-section", "month-calendar", "my-overview"]) {
+    assert.ok(!fs.existsSync(path.join(root, `app/my/${gone}.tsx`)), gone);
+  }
 });
 
-test("final web layout keeps dense table and desktop split-pane semantics", () => {
-  assert.match(css, /\.my-final-table-head,[\s\S]*?grid-template-columns/);
-  assert.match(css, /\.calendar-layout\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) 350px/);
-  assert.match(css, /\.calendar-upcoming-panel\s*\{[\s\S]*?position:\s*sticky/);
-  assert.match(css, /font-variant-numeric:\s*tabular-nums/);
+test("new screens share one sheet, line and tab vocabulary (RPL-076)", () => {
+  for (const name of [".rc-sheet", ".rc-line", ".rc-tabs", ".rc-cards", ".rc-form", ".rc-load"]) {
+    assert.ok(screens.includes(name), name);
+  }
+  assert.match(screens, /@media \(prefers-reduced-motion: reduce\)[\s\S]*rc-load-paper \{ animation: none; \}/);
 });

@@ -8,9 +8,12 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
 const auth = read("app/auth-status.tsx");
 const workbench = read("app/campaign-workbench.tsx");
-const board = read("app/my/my-campaign-board.tsx");
-const workspace = read("app/my/my-workspace.tsx");
-const calendar = read("app/calendar/calendar-workspace.tsx");
+// RPL-076: the old board, drawer and calendar workspace were replaced by
+// application cards (/my), the schedule book (/calendar) and the campaign journey.
+const board = read("app/my/application-cards.tsx");
+const my = read("app/my/page.tsx");
+const calendar = read("app/calendar/schedule-book.tsx");
+const journey = read("app/campaigns/[id]/apply-panel.tsx");
 const page = read("app/page.tsx");
 const css = read("app/globals.css");
 
@@ -28,29 +31,25 @@ test("campaign inspector has one primary action and a light source link", () => 
   assert.match(workbench, /campaign-source-note/);
 });
 
-test("my campaign rows open detail directly and deletion uses product dialog", () => {
-  assert.match(board, /role="button"/);
-  assert.match(board, /onClick=\{\(\) => onOpenDetail\(record\.id\)\}/);
-  assert.doesNotMatch(board, />\s*상세\s*</);
-  assert.match(board, /event\.stopPropagation\(\)/);
-  assert.match(workspace, /my-confirm-dialog/);
-  assert.doesNotMatch(workspace, /window\.confirm/);
+test("application cards open the campaign directly and deletion confirms in place", () => {
+  assert.match(board, /<Link href=\{`\/campaigns\/\$\{item\.campaign_id\}`\}>/);
+  assert.match(calendar, /confirmId !== id/);
+  assert.match(calendar, /"정말 지우기"/);
+  assert.match(journey, /"정말 취소하기"/);
+  for (const source of [board, my, calendar, journey]) {
+    assert.doesNotMatch(source, /window\.confirm/);
+  }
 });
 
-test("my campaign table uses explicit campaign and review deadlines", () => {
+test("cards and agenda name the visit window and visit deadline explicitly", () => {
+  assert.match(board, /방문 \{shortDate\(item\.visit_from\)\}~\{shortDate\(item\.visit_to\)\}/);
+  assert.match(read("lib/blogger-agenda.ts"), /label: "방문 마감"/);
   assert.doesNotMatch(board, /다음 일정/);
-  assert.match(board, /캠페인 마감/);
-  assert.match(board, /리뷰 마감/);
-  assert.match(board, /record\.deadline_at/);
-  assert.match(board, /reviewTask/);
-  assert.match(calendar, /캠페인 마감은 내 체험단에 추가하면 자동 반영/);
 });
 
-test("duplicate task/calendar controls are hidden from the my detail drawer", () => {
-  assert.match(css, /\.my-detail-drawer-panel #schedule/);
-  assert.match(css, /\.my-detail-drawer-panel #content-deadlines/);
-  assert.match(css, /\.my-detail-drawer-actions/);
-  assert.match(workspace, /href="\/calendar"/);
+test("task controls live only on /calendar; /my links there", () => {
+  assert.match(my, /href="\/calendar"/);
+  assert.doesNotMatch(my, /createTask|updateTask|deleteTask/);
 });
 
 test("pagination preserves the current viewport", () => {
@@ -75,22 +74,14 @@ test("blog analysis missing-data states and small labels are accessible", () => 
 });
 
 
-test("detail management removes low-value manual note/date editing and header saved shortcut", () => {
+test("the header keeps no saved shortcut", () => {
   const header = read("app/web-header.tsx");
-  assert.doesNotMatch(workspace, /방문 일정, 리뷰 조건/);
-  assert.match(workspace, /my-record-facts/);
-  assert.match(workspace, /상태 저장/);
-  assert.match(workspace, /원문 보기/);
-  assert.match(workspace, />캘린더</);
   assert.doesNotMatch(header, /web-saved-link/);
 });
 
 
-test("detail drawer dismisses from backdrop and Escape and locks page scroll", () => {
-  assert.match(workspace, /my-detail-drawer-backdrop/);
-  assert.match(workspace, /onClick=\{\(\) => setDetailOpen\(false\)\}/);
-  assert.match(workspace, /event\.key === "Escape"/);
-  assert.match(workspace, /document\.body\.style\.overflow = "hidden"/);
-  assert.match(css, /\.my-detail-drawer-backdrop/);
-  assert.match(css, /content:\s*none !important/);
+test("no drawer is left: every blogger view is a page or an in-place step", () => {
+  for (const source of [board, my, calendar, journey]) {
+    assert.doesNotMatch(source, /drawer|document\.body\.style\.overflow/);
+  }
 });

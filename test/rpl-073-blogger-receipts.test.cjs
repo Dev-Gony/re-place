@@ -7,19 +7,19 @@ const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
 const page = read("app/my/page.tsx");
-const receipts = read("app/my/application-receipts.tsx");
+// RPL-076: receipts became application cards; the old workspace was removed.
+const receipts = read("app/my/application-cards.tsx");
 const data = read("lib/my-application-data.ts");
-const workspace = read("app/my/my-workspace.tsx");
 const detail = read("app/campaigns/[id]/page.tsx");
 const notifications = read("app/my/notifications/page.tsx");
-const css = read("app/receipt.css");
+
 
 test("/my leads with the blogger's own V4 applications as receipts", () => {
   assert.match(page, /listMyApplications\(session\.user\.id\)/);
-  assert.match(page, /<ApplicationReceipts items=\{applications\} \/>/);
-  assert.match(page, /신청 내역을 불러오지 못했습니다/);
+  assert.match(page, /<ApplicationCards items=\{shown\} \/>/);
+  assert.match(page, /신청 내역을 불러오지 못했어요/);
   assert.match(page, /className="my-page rc-page"/);
-  assert.ok(page.indexOf("<ApplicationReceipts") < page.indexOf("<MyWorkspace"));
+  assert.doesNotMatch(page, /<MyWorkspace/);
 });
 
 test("application data is private to the caller and counts applied actions", () => {
@@ -35,17 +35,16 @@ test("receipts show five steps, one next action and a stamp when applied", () =>
   assert.match(receipts, /aria-current=\{current \? "step" : undefined\}/);
   assert.match(receipts, /반영 완료/);
   assert.match(receipts, /href=\{`\/campaigns\/\$\{item\.campaign_id\}`\}/);
-  assert.match(receipts, /아직 신청한 체험단이 없어요/);
+  assert.match(page, /아직 신청한 체험단이 없어요/);
 });
 
-test("favorites and manual records are hidden but kept in code", () => {
-  assert.match(workspace, /const SHOW_FAVORITES = false;/);
-  assert.match(workspace, /const SHOW_MANUAL_RECORDS = false;/);
-  assert.match(workspace, /showFavorites = SHOW_FAVORITES/);
-  assert.match(workspace, /\{showFavorites && <FavoriteList/);
-  assert.match(workspace, /showManualRecords && manualOpen/);
-  assert.doesNotMatch(read("app/my/page.tsx"), /showFavorites|showManualRecords/);
-  assert.doesNotMatch(workspace, /찜 편집|찜 관리/);
+test("favorites and manual records are gone from the screens, their data and APIs stay", () => {
+  for (const file of ["app/my/page.tsx", "app/calendar/schedule-book.tsx"]) {
+    const source = read(file);
+    assert.doesNotMatch(source, /FavoriteList|createRecord|찜/);
+  }
+  assert.ok(fs.existsSync(path.join(root, "app/api/v1/me/records/route.ts")));
+  assert.ok(fs.existsSync(path.join(root, "app/api/v1/me/favorites/route.ts")));
 });
 
 test("campaign detail and notifications use the receipt page", () => {
@@ -53,8 +52,8 @@ test("campaign detail and notifications use the receipt page", () => {
   assert.match(detail, /<ApplyPanel campaignId=\{Number\(campaign\.id\)\}/);
   assert.match(notifications, /className="rc-page"/);
   assert.match(notifications, /반영 소식/);
-  assert.match(css, /\.rc-page \.v4-card\s*\{/);
-  assert.match(css, /\.rc-steps/);
+  assert.match(read("app/screens.css"), /\.rc-track/);
+  assert.doesNotMatch(detail + notifications, /v4-card|v4-table/);
 });
 
 test("landing carries the Re:Place motto from one constant", () => {

@@ -41,3 +41,26 @@ export async function listMyApplications(userId: string) {
   );
   return result.rows;
 }
+
+/** The blogger's own in-app notices (반영 소식), newest first. */
+export type MyNotification = {
+  id: number;
+  kind: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  read_at: string | null;
+  created_at: string;
+};
+
+export async function listMyNotifications(userId: string, limit = 50) {
+  const result = await queryDb<MyNotification>(
+    `select id, kind, title, body, link, read_at::text as read_at, created_at::text as created_at
+       from notifications
+      where auth_user_id = $1
+      order by created_at desc
+      limit $2`,
+    [userId, Math.min(Math.max(limit, 1), 50)],
+  );
+  return result.rows;
+}
