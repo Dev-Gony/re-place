@@ -18,6 +18,7 @@
 - [PWA·모바일 클라이언트 기반](PWA_CLIENT.md)
 - [V2 종료 검증 체크리스트](V2_COMPLETION.md)
 - [V3 블로그 분석 지표 계약](BLOG_ANALYSIS_SCORE.md)
+- **[PRD: 제품 요구사항과 사용성 진단](PRD.md) (2026-12-11, 제품 기준 문서)**
 - [V4 개편 계획: 사장님 피드백 체험단](REVAMP_PLAN.md) (진행 중, RPL-066부터)
 - [RPL-066 V1 숨김 Spec](specs/RPL-066-hide-v1.md)
 - [RPL-067 블로거 인증 Spec](specs/RPL-067-blogger-verification.md)

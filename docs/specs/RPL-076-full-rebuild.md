@@ -4,7 +4,7 @@
 
 - Branch: `claude/project-thread-pc7hhw`
 - Owner: Dev-Gony
-- Status: IN REVIEW (블로거 묶음 #207 병합, 사장님·관리자 묶음 이 PR)
+- Status: DONE (#207, #208)
 
 ## 왜
 
