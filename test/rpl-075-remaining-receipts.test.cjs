@@ -6,9 +6,9 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
-test("remaining screens use the receipt page", () => {
+test("remaining screens use the app look (RPL-077)", () => {
   for (const file of ["app/support/page.tsx", "app/calendar/page.tsx", "app/blog-analysis/page.tsx", "app/admin/stores/page.tsx"]) {
-    assert.match(read(file), /rc-page/, file);
+    assert.match(read(file), /className="rc-app"/, file);
   }
 });
 

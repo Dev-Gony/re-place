@@ -26,12 +26,12 @@ export default async function OwnerPage({ searchParams }: { searchParams: Search
   const tab = OWNER_TABS.includes(raw as OwnerTab) ? (raw as OwnerTab) : "today";
 
   return (
-    <main className="rc-page">
+    <main className="rc-app">
       <WebHeader active="owner" />
       <div className="rc-screen">
         <div className="rc-wrap">
           <ScreenHead
-            eyebrow="OWNER · 사장님 화면"
+            eyebrow="사장님"
             title="사장님 화면"
             lead="손님이 다시 찾는 가게를 위해, 솔직한 의견부터 받아 보세요. 가게 등록부터 의견 정리까지 모두 무료예요."
           />
@@ -58,7 +58,7 @@ const OWNER_STEPS = [
 /** Signed-out owners see what this screen is for before being asked to sign in. */
 function OwnerIntro() {
   return (
-    <main className="rc-page">
+    <main className="rc-app">
       <WebHeader active="owner" />
       <section className="rc-hero">
         <div>

@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function OfflinePage() {
   return (
-    <main className="rc-page">
+    <main className="rc-app">
       <div className="rc-screen rc-state">
         <section className="rc-sheet" aria-labelledby="offline-title">
           <span className="rc-stamp">연결 끊김</span>

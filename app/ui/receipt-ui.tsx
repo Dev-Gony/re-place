@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { SERVICE_NAME } from "@/lib/site-config";
 
 // RPL-076: the shared skeleton of every screen except the landing.
+// RPL-077: drawn in the app look (screens.css, scoped under .rc-app).
 
 export function ScreenHead({
   eyebrow,
@@ -77,25 +78,33 @@ export function Blank({ title, children, cobalt = false }: { title: string; chil
   );
 }
 
-/** Shown while the next page loads: a receipt being printed, not a white card. */
-export function ReceiptLoading({ title, note }: { title: string; note: string }) {
+/** Shown while the next page loads: the page's own frame with placeholder cards. */
+export function ScreenLoading({ title, note }: { title: string; note: string }) {
   return (
-    <div className="rc-load" role="status" aria-live="polite">
+    <div className="rc-app rc-load" role="status" aria-live="polite">
       <div className="rc-load-top" aria-hidden="true">
         {SERVICE_NAME}
       </div>
       <div className="rc-load-body">
-        <div className="rc-load-slip">
-          <div className="rc-load-paper">
-            <b>{title}</b>
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-            <small>{note}</small>
-          </div>
+        <div className="rc-load-title">
+          <b>{title}</b>
+          <small>{note}</small>
         </div>
+        <div className="rc-load-tiles" aria-hidden="true">
+          {[0, 1, 2].map((key) => (
+            <div key={key} className="rc-load-card">
+              <i />
+              <i />
+            </div>
+          ))}
+        </div>
+        {[0, 1].map((key) => (
+          <div key={key} className="rc-load-card" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+        ))}
       </div>
     </div>
   );

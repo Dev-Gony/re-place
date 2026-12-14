@@ -56,5 +56,5 @@ test("new screens share one sheet, line and tab vocabulary (RPL-076)", () => {
   for (const name of [".rc-sheet", ".rc-line", ".rc-tabs", ".rc-cards", ".rc-form", ".rc-load"]) {
     assert.ok(screens.includes(name), name);
   }
-  assert.match(screens, /@media \(prefers-reduced-motion: reduce\)[\s\S]*rc-load-paper \{ animation: none; \}/);
+  assert.match(screens, /@media \(prefers-reduced-motion: reduce\)[\s\S]*rc-load-card i \{ animation: none; \}/);
 });

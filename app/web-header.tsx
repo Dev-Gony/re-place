@@ -9,9 +9,11 @@ type HeaderActive = "explore" | "my" | "calendar" | "analysis" | "owner" | "admi
 
 type WebHeaderProps = {
   active: HeaderActive;
+  /** The landing keeps the receipt look; every working screen uses the app look (RPL-077). */
+  look?: "receipt" | "app";
 };
 
-// RPL-072: the header follows the receipt look and splits into two modes.
+// RPL-072: the header splits into two modes. RPL-077: only the landing keeps the receipt colours.
 // Blogger mode shows the blogger menu; owner mode shows the owner menu.
 const BLOGGER_NAV = [
   { key: "explore", href: "/", label: "체험단 찾기" },
@@ -30,12 +32,12 @@ export function headerMode(active: HeaderActive) {
   return active === "owner" ? "owner" : "blogger";
 }
 
-export function WebHeader({ active }: WebHeaderProps) {
+export function WebHeader({ active, look = "app" }: WebHeaderProps) {
   const mode = headerMode(active);
   const items = mode === "owner" ? OWNER_NAV : BLOGGER_NAV;
 
   return (
-    <header className="rc-header" data-mode={mode}>
+    <header className={look === "app" ? "rc-header is-app" : "rc-header"} data-mode={mode}>
       <div className="rc-header-inner">
         <div className="rc-brand-row">
           <Link href="/" className="rc-logo" aria-label={`${SERVICE_NAME} 홈`}>

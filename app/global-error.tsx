@@ -15,7 +15,7 @@ export default function GlobalError({
   return (
     <html lang="ko">
       <body>
-        <main className="rc-page">
+        <main className="rc-app">
           <div className="rc-screen rc-state">
             <section className="rc-sheet" role="alert">
               <span className="rc-stamp">인쇄 실패</span>

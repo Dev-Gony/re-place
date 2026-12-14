@@ -27,7 +27,7 @@ export default async function AuthPage({
   const forOwner = redirectTo.startsWith("/owner");
 
   return (
-    <main className="rc-page rc-auth">
+    <main className="rc-app rc-auth">
       <div className="rc-auth-grid">
         <div>
           <Link href="/" className="rc-back">

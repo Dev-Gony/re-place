@@ -1,5 +1,5 @@
-import { ReceiptLoading } from "./ui/receipt-ui";
+import { ScreenLoading } from "./ui/receipt-ui";
 
 export default function Loading() {
-  return <ReceiptLoading title="영수증 뽑는 중" note="잠깐만 기다려 주세요." />;
+  return <ScreenLoading title="불러오는 중" note="잠깐만 기다려 주세요." />;
 }

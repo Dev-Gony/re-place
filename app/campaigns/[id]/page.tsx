@@ -39,7 +39,7 @@ export default async function CampaignPage({ params }: { params: Params }) {
   const open = isOpenForApplications({ ...campaign, store_approved: true }, new Date());
 
   return (
-    <main className="rc-page">
+    <main className="rc-app">
       <WebHeader active="explore" />
       <div className="rc-screen">
         <div className="rc-wrap">
@@ -60,9 +60,9 @@ export default async function CampaignPage({ params }: { params: Params }) {
           </div>
 
           <div className="rc-detail-grid">
-            <article className="rc-sheet rc-mono is-facts" aria-label="체험단 영수증">
+            <article className="rc-sheet rc-mono is-facts" aria-label="모집 내용">
               <div className="rc-head">
-                <b>{campaign.store_name}</b>체험단 영수증
+                <b>{campaign.store_name}</b>모집 내용
               </div>
               <div className="rc-row">
                 <span>제공</span>

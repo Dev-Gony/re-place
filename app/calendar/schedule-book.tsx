@@ -295,7 +295,7 @@ function MoneyBook({ initialSettlements }: { initialSettlements: SettlementItem[
     <div className="rc-split">
       <section className="rc-sheet rc-mono" aria-labelledby="money-title">
         <div className="rc-sheet-head">
-          <h2 id="money-title">받은 것 영수증</h2>
+          <h2 id="money-title">받은 것 기록</h2>
           <span>{items.length}건</span>
         </div>
         {items.length === 0 ? (

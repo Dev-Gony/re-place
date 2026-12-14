@@ -479,7 +479,7 @@ function CampaignWizard({
           </fieldset>
         )}
 
-        {step === 3 && <p className="rc-ok">오른쪽 영수증을 확인하고 체험단을 열어 주세요. 열면 바로 모집 중으로 보여요.</p>}
+        {step === 3 && <p className="rc-ok">오른쪽 미리보기를 확인하고 체험단을 열어 주세요. 열면 바로 모집 중으로 보여요.</p>}
 
         <div className="rc-form-actions">
           {step > 0 && (
@@ -500,7 +500,7 @@ function CampaignWizard({
 
       <aside className="rc-sheet rc-mono" aria-label="체험단 미리보기">
         <div className="rc-head">
-          <b>{store?.name ?? "가게"}</b>체험단 영수증 미리보기
+          <b>{store?.name ?? "가게"}</b>체험단 미리보기
         </div>
         <strong className="rc-paper-h">{title || "제목"}</strong>
         <div className="rc-row">
@@ -1001,10 +1001,10 @@ export function OwnerConsole({
               </div>
               {todos.length > 0 ? (
                 <ul className="rc-lines">
-                  {todos.map((todo) => (
-                    <li key={todo.key} className="rc-line">
+                  {todos.map((todo, index) => (
+                    <li key={todo.key} className={index === 0 ? "rc-line is-hot" : "rc-line"}>
                       <span className="rc-line-when" aria-hidden="true">
-                        □
+                        <b>{index + 1}</b>
                       </span>
                       <span className="rc-line-main">
                         <strong>{todo.text}</strong>

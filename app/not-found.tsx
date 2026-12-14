@@ -4,7 +4,7 @@ import { WebHeader } from "./web-header";
 
 export default function NotFound() {
   return (
-    <main className="rc-page">
+    <main className="rc-app">
       <WebHeader active="explore" />
       <div className="rc-screen rc-state">
         <section className="rc-sheet" aria-labelledby="nf-title">

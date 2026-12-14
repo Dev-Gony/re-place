@@ -20,12 +20,12 @@ export default async function AdminStoresPage() {
   if (!(await hasRole(session.user.id, "admin"))) notFound();
 
   return (
-    <main className="rc-page">
+    <main className="rc-app">
       <WebHeader active="admin" />
       <div className="rc-screen">
         <div className="rc-wrap">
           <ScreenHead
-            eyebrow="ADMIN · 가게 승인"
+            eyebrow="관리자"
             title="가게 승인"
             lead="실제 운영 중인 가게인지, 카카오맵 장소가 가게와 맞는지 확인한 뒤 승인해요. 승인돼야 체험단을 열 수 있어요."
           />

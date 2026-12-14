@@ -130,7 +130,9 @@ export function MobileBottomNav() {
   return (
     <nav
       className={
-        "mobile-bottom-nav rc-bottom-nav" + (canManageCampaignVisibility ? " has-admin" : "")
+        "mobile-bottom-nav rc-bottom-nav" +
+        (pathname === "/" ? "" : " is-app") +
+        (canManageCampaignVisibility ? " has-admin" : "")
       }
       data-mode={ownerMode ? "owner" : "blogger"}
       style={
