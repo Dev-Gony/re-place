@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="rc-page">
+    <main className="rc-app">
       <div className="rc-screen rc-wrap is-narrow">
         <div className="rc-shead">
           <div>

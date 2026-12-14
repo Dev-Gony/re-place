@@ -18,7 +18,7 @@ test("/my leads with the blogger's own V4 applications as receipts", () => {
   assert.match(page, /listMyApplications\(session\.user\.id\)/);
   assert.match(page, /<ApplicationCards items=\{shown\} \/>/);
   assert.match(page, /신청 내역을 불러오지 못했어요/);
-  assert.match(page, /className="my-page rc-page"/);
+  assert.match(page, /className="rc-app"/);
   assert.doesNotMatch(page, /<MyWorkspace/);
 });
 
@@ -47,10 +47,10 @@ test("favorites and manual records are gone from the screens, their data and API
   assert.ok(fs.existsSync(path.join(root, "app/api/v1/me/favorites/route.ts")));
 });
 
-test("campaign detail and notifications use the receipt page", () => {
-  assert.match(detail, /className="rc-page"/);
+test("campaign detail and notifications use the app look (RPL-077)", () => {
+  assert.match(detail, /className="rc-app"/);
   assert.match(detail, /<ApplyPanel campaignId=\{Number\(campaign\.id\)\}/);
-  assert.match(notifications, /className="rc-page"/);
+  assert.match(notifications, /className="rc-app"/);
   assert.match(notifications, /반영 소식/);
   assert.match(read("app/screens.css"), /\.rc-track/);
   assert.doesNotMatch(detail + notifications, /v4-card|v4-table/);

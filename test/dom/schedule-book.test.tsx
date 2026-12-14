@@ -167,7 +167,7 @@ describe("schedule book (RPL-076)", () => {
       body: { schemaVersion: 1, mutatedAt: "x", data: { item: { ...settlement, expected_provided_value_amount: 30000, actual_cash_received_amount: 0, note: "메뉴 2개" } } },
     }));
     const view = renderBook("money");
-    assert.ok(view.getByText("받은 것 영수증"));
+    assert.ok(view.getByText("받은 것 기록"));
     rtl.fireEvent.click(view.getByRole("button", { name: "적기" }));
     rtl.fireEvent.change(view.getByLabelText("제공 가치 (원)"), { target: { value: "30,000" } });
     rtl.fireEvent.change(view.getByLabelText("받은 현금 (원)"), { target: { value: "0" } });

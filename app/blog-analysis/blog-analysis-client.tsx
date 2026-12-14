@@ -250,7 +250,7 @@ export function BlogAnalysisClient() {
       {!result ? (
         <section className="rc-sheet rc-mono blog-analysis-empty" aria-label="점검 결과">
           <div className="rc-head">
-            <b>점검 영수증</b>아직 뽑기 전
+            <b>점검 결과</b>아직 점검 전
           </div>
           <Blank title="블로그 ID 또는 주소를 넣어 주세요.">점수만이 아니라 어떤 근거를 실제로 봤는지 같이 보여 드려요.</Blank>
         </section>

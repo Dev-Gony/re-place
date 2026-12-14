@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function SupportPage() {
   const donationUrl = safeDonationUrl();
   return (
-    <main className="rc-page">
+    <main className="rc-app">
       <section className="rc-hero rc-support-hero">
         <div>
           <Link href="/" className="rc-back">
@@ -36,7 +36,7 @@ export default function SupportPage() {
 
         <article className="rc-paper rc-mono" aria-labelledby="rc-support-title">
           <div className="rc-head">
-            <b id="rc-support-title">개발자 후원</b>안내 영수증
+            <b id="rc-support-title">개발자 후원</b>후원 안내
           </div>
           <h2 className="rc-paper-h">후원은 서비스 이용에 영향을 주지 않습니다</h2>
           <ul className="rc-paper-list">

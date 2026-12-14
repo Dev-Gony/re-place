@@ -83,6 +83,6 @@ test("source reward values are references rather than automatic settlement value
 
 test("settlement workspace remains responsive", () => {
   const screens = read("app/screens.css");
-  assert.match(screens, /\.rc-fields \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 200px\), 1fr\)\)/);
-  assert.match(screens, /@media \(max-width: 880px\) \{ \.rc-split \{ grid-template-columns: 1fr; \} \}/);
+  assert.match(screens, /\.rc-app \.rc-fields \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 200px\), 1fr\)\)/);
+  assert.match(screens, /@media \(max-width: 880px\) \{ \.rc-app \.rc-split \{ grid-template-columns: 1fr; \} \}/);
 });

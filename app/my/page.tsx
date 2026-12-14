@@ -80,15 +80,17 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
       cta: "일정 보기",
     })),
   ].slice(0, 8);
+  // The first to-do gets the blue card; the list holds the rest.
+  const [focus, ...restLines] = todoLines;
   const unread = notifications.filter((item) => !item.read_at).length;
 
   return (
-    <main className="my-page rc-page">
+    <main className="rc-app">
       <WebHeader active="my" />
       <div className="rc-screen">
         <div className="rc-wrap">
           <ScreenHead
-            eyebrow="BLOGGER · 내 체험단"
+            eyebrow="블로거"
             title="내 체험단"
             titleId="rc-my-title"
             lead={
@@ -104,11 +106,24 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
               </>
             }
             actions={
-              <Link href="/" className="rc-btn is-hi">
+              <Link href="/" className="rc-btn is-line">
                 새 체험단 찾기
               </Link>
             }
           />
+
+          {focus && (
+            <section className="rc-focus" aria-labelledby="my-focus">
+              <small>
+                지금 할 일 · {focus.late ? "기한 지남" : `${dayLabel(focus.dateKey).md}까지`}
+              </small>
+              <strong id="my-focus">{focus.title}</strong>
+              <p>{focus.sub}</p>
+              <Link href={focus.href} className="rc-btn is-small">
+                {focus.cta}
+              </Link>
+            </section>
+          )}
 
           <Counts
             label="내 체험단 요약"
@@ -123,14 +138,18 @@ export default async function MyPage({ searchParams }: { searchParams: SearchPar
           <div className="rc-split">
             <section className="rc-sheet" aria-labelledby="my-soon">
               <div className="rc-sheet-head">
-                <h2 id="my-soon">지금 할 일</h2>
+                <h2 id="my-soon">{focus ? "그다음 할 일" : "지금 할 일"}</h2>
                 <Link href="/calendar">일정 전체</Link>
               </div>
-              {todoLines.length === 0 ? (
-                <Blank title="밀린 일이 없어요.">선정되면 방문하고 글을 올릴 차례가 여기에 올라와요.</Blank>
+              {restLines.length === 0 ? (
+                focus ? (
+                  <Blank title="위의 일 하나만 하면 돼요.">다른 마감은 아직 없어요.</Blank>
+                ) : (
+                  <Blank title="밀린 일이 없어요.">선정되면 방문하고 글을 올릴 차례가 여기에 올라와요.</Blank>
+                )
               ) : (
                 <ul className="rc-lines">
-                  {todoLines.map((line) => {
+                  {restLines.map((line) => {
                     const day = dayLabel(line.dateKey);
                     return (
                       <li key={line.key} className={line.late || line.dateKey === todayKey ? "rc-line is-hot" : "rc-line"}>

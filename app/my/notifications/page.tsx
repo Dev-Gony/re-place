@@ -26,12 +26,12 @@ export default async function NotificationsPage() {
   const unread = items.filter((item) => !item.read_at).length;
 
   return (
-    <main className="rc-page">
+    <main className="rc-app">
       <WebHeader active="my" />
       <div className="rc-screen">
         <div className="rc-wrap is-narrow">
           <ScreenHead
-            eyebrow="BLOGGER · 반영 소식"
+            eyebrow="블로거"
             title="반영 소식"
             lead="사장님이 내 비공개 의견을 보고 바꾼 점이에요. 알림은 앱 안에서만 보내요."
             actions={

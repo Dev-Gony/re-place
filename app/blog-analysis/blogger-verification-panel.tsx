@@ -207,7 +207,7 @@ export function BloggerVerificationPanel() {
 
       <section className="rc-sheet rc-mono" aria-labelledby="verified-title">
         <div className="rc-head">
-          <b id="verified-title">인증 영수증</b>
+          <b id="verified-title">인증한 블로그</b>
           {verified.length > 0 ? `${verified.length}개 블로그` : "아직 없음"}
         </div>
         {verified.length === 0 ? (

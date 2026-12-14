@@ -30,12 +30,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
   }
 
   return (
-    <main className="calendar-page rc-page">
+    <main className="rc-app">
       <WebHeader active="calendar" />
       <div className="rc-screen">
         <div className="rc-wrap">
           <ScreenHead
-            eyebrow="BLOGGER · 일정·정산"
+            eyebrow="블로거"
             title="일정·정산"
             titleId="rc-calendar-title"
             lead="선정된 체험단의 방문 마감은 자동으로 들어와요. 글 마감 같은 내 일정은 직접 적어 두세요."

@@ -87,5 +87,5 @@ test("workspace distinguishes late, today, soon and done task states", () => {
 
 test("task workspace remains responsive", () => {
   const screens = read("app/screens.css");
-  assert.match(screens, /@media \(max-width: 560px\) \{\s*\.rc-line \{ grid-template-columns: auto minmax\(0, 1fr\); \}/);
+  assert.match(screens, /@media \(max-width: 560px\) \{\s*\.rc-app \.rc-line \{ grid-template-columns: auto minmax\(0, 1fr\); \}/);
 });

@@ -23,12 +23,12 @@ export default async function BlogAnalysisPage({ searchParams }: { searchParams:
   const tab = (await searchParams).tab === "check" ? "check" : "verify";
 
   return (
-    <main className="blog-analysis-page rc-page">
+    <main className="rc-app">
       <WebHeader active="analysis" />
       <div className="rc-screen">
         <div className="rc-wrap">
           <ScreenHead
-            eyebrow="BLOGGER · 내 블로그"
+            eyebrow="블로거"
             title="내 블로그"
             titleId="rc-blog-title"
             lead="체험단은 인증한 블로그로만 신청할 수 있어요. 꾸준히 쓰는 블로그일수록 사장님이 믿고 고를 수 있어요."

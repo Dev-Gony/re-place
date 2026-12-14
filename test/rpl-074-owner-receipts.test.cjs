@@ -8,8 +8,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const consoleSrc = read("app/owner/owner-console.tsx");
 const page = read("app/owner/page.tsx");
 
-test("owner screen uses the receipt page and leads with today's to-dos", () => {
-  assert.match(page, /className="rc-page"/);
+test("owner screen uses the app look and leads with today's to-dos", () => {
+  assert.match(page, /className="rc-app"/);
   assert.match(consoleSrc, /export function ownerTodos\(/);
   assert.match(consoleSrc, /aria-labelledby="owner-today"/);
   // RPL-076: today is the first tab and the default; stores and campaigns are their own tabs.

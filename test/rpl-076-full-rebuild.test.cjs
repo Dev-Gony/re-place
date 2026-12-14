@@ -93,7 +93,7 @@ test("/my leads with to-dos, a week of schedule, notices and application cards",
 test("calendar splits schedule and a light money record through address tabs", () => {
   assert.match(calendar, /tab === "money"|\.tab === "money"/);
   assert.match(calendar, /href: "\/calendar\?tab=money"/);
-  assert.match(book, /받은 것 영수증/);
+  assert.match(book, /받은 것 기록/);
   assert.match(book, /saveSettlement\(item\.record_id/);
   assert.match(book, /createPendingActionRegistry/);
   assert.match(book, /if \(!pending\.begin\(id, kind\)\) return;/);
@@ -128,16 +128,16 @@ test("my blog page splits verification and the check into tabs", () => {
   assert.match(blogPage, /href: "\/blog-analysis\?tab=check"/);
   assert.match(verify, /className="rc-code"/);
   assert.match(verify, /navigator\.clipboard\.writeText/);
-  assert.match(verify, /인증 영수증/);
-  assert.match(check, /점검 영수증/);
+  assert.match(verify, /인증한 블로그/);
+  assert.match(check, /점검 결과/);
   assert.doesNotMatch(check, /상위 노출/);
   assert.doesNotMatch(verify + check, /verification-panel|blog-analysis-workspace/);
 });
 
-test("loading screens print a receipt instead of the old white card", () => {
+test("loading screens replace the old white card", () => {
   for (const file of ["app/loading.tsx", "app/my/loading.tsx", "app/calendar/loading.tsx", "app/owner/loading.tsx", "app/campaigns/[id]/loading.tsx", "app/blog-analysis/loading.tsx", "app/admin/loading.tsx"]) {
     const source = read(file);
-    assert.match(source, /<ReceiptLoading /, file);
+    assert.match(source, /<ScreenLoading /, file);
     assert.doesNotMatch(source, /state-page/, file);
   }
   assert.match(ui, /role="status"/);
@@ -155,7 +155,7 @@ test("store approval sorts stores into state tabs and confirms a reject in place
   assert.doesNotMatch(review, /v4-card|v4-table|verification-button|window\.confirm/);
 });
 
-test("terms and privacy are receipt documents", () => {
+test("terms and privacy are sheet documents", () => {
   for (const file of ["app/terms/page.tsx", "app/privacy/page.tsx"]) {
     const source = read(file);
     assert.match(source, /className="rc-sheet rc-doc"/, file);

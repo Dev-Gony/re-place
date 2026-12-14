@@ -33,9 +33,9 @@ test("discover uses a mobile filter sheet and existing detail bottom sheet", () 
 });
 
 test("my campaign cards stay one column and touchable on narrow screens", () => {
-  assert.match(screens, /\.rc-cards \{[^}]*grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 320px\), 1fr\)\)/);
-  assert.match(screens, /\.rc-btn\.is-small \{ min-height: 36px;/);
-  assert.match(screens, /\.rc-field :where\(input, select, textarea\) \{[\s\S]*?min-height: 46px;/);
+  assert.match(screens, /\.rc-app \.rc-cards \{[^}]*grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 300px\), 1fr\)\)/);
+  assert.match(screens, /\.rc-app \.rc-btn\.is-small \{ min-height: 36px;/);
+  assert.match(screens, /\.rc-app \.rc-field :where\(input, select, textarea\) \{[\s\S]*?min-height: 48px;/);
 });
 
 test("calendar is agenda-first on every screen and keeps real deadlines", () => {
@@ -43,7 +43,7 @@ test("calendar is agenda-first on every screen and keeps real deadlines", () => 
   assert.match(read("lib/blogger-agenda.ts"), /label: "밀린 일"/);
   assert.match(read("lib/blogger-agenda.ts"), /label: "이번 주"/);
   assert.match(read("lib/blogger-agenda.ts"), /dateKey: item\.visit_to\.slice\(0, 10\)/);
-  assert.match(screens, /@media \(max-width: 560px\) \{\s*\.rc-line \{ grid-template-columns: auto minmax\(0, 1fr\); \}/);
+  assert.match(screens, /@media \(max-width: 560px\) \{\s*\.rc-app \.rc-line \{ grid-template-columns: auto minmax\(0, 1fr\); \}/);
 });
 
 test("mobile CSS covers safe areas and 320-class widths without forced desktop canvas", () => {

@@ -17,7 +17,7 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <main className="rc-page">
+    <main className="rc-app">
       <div className="rc-screen rc-state">
         <section className="rc-sheet" aria-labelledby="err-title" role="alert">
           <span className="rc-stamp">인쇄 실패</span>

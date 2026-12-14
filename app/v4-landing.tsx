@@ -75,7 +75,7 @@ export async function V4Landing({
 
   return (
     <div className="rc-page">
-      <WebHeader active="explore" />
+      <WebHeader active="explore" look="receipt" />
 
       <main>
         <section className="rc-hero">
